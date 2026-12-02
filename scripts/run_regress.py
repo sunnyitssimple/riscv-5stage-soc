@@ -77,6 +77,27 @@ COCOTB_TESTS = [
             "rtl/core/lsu.sv",
         ],
     ),
+    (
+        "unit_dmem",
+        "dmem",
+        "test_dmem",
+        [
+            "rtl/soc/dmem.sv",
+        ],
+    ),
+    (
+        "integ_step_ab_fetch_decode",
+        "tb_core_ab_wrap",
+        "test_step_ab_fetch_decode",
+        [
+            "rtl/soc/imem.sv",
+            "rtl/core/imm_gen.sv",
+            "rtl/core/decoder.sv",
+            "rtl/core/regfile.sv",
+            "rtl/core/riscv_core.sv",
+            "tb/unit/tb_core_ab_wrap.sv",
+        ],
+    ),
 ]
 
 
@@ -109,7 +130,13 @@ def run_cocotb_test(
     ).strip()
     sim_dir = BUILD_DIR / f"cocotb_{name}"
     sim_dir.mkdir(parents=True, exist_ok=True)
-
+    if name == "integ_step_ab_fetch_decode":
+        (sim_dir / "step_ab_imem.hex").write_text(
+            "\n".join([
+                "123450b7", "ff008113", "002081b3", "40110233",
+                "0030a423", "0080a283", "00208863", "020000ef",
+            ]) + "\n"
+        )
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "tb/unit") + (
         ":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
