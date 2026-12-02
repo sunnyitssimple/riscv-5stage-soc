@@ -1,6 +1,7 @@
-TEST NAME                      | STATUS |   CYCLES
+TEST NAME                      | STATUS | CYCLES/N
 --------------------------------------------------
 unit_placeholder               | PASS   |        1
 sys_placeholder                | PASS   |        6
+unit_decoder                   | PASS   |        1
 --------------------------------------------------
-SUMMARY: total=2 passed=2 failed=0
+SUMMARY: total=3 passed=3 failed=0

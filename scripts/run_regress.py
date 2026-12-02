@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run all registered unit and system tests and print a CI-friendly summary."""
+"""Run all registered Verilog and cocotb tests and print a CI-friendly summary."""
 
 import os
 import re
@@ -11,24 +11,34 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD_DIR = ROOT / "build"
 BUILD_DIR.mkdir(exist_ok=True)
 
-# Register tests here as (name, [verilog_sources]).
-TESTS = [
+# Pure Icarus Verilog tests: (name, [verilog_sources])
+IVERILOG_TESTS = [
+    ("unit_placeholder", ["rtl/soc/soc_top.sv", "tb/unit/tb_placeholder.sv"]),
+    ("sys_placeholder", ["rtl/soc/soc_top.sv", "tb/system/tb_soc.sv"]),
+]
+
+# cocotb unit tests: (name, toplevel, test_module, [verilog_sources])
+COCOTB_TESTS = [
     (
-        "unit_placeholder",
-        ["rtl/soc/soc_top.sv", "tb/unit/tb_placeholder.sv"],
-    ),
-    (
-        "sys_placeholder",
-        ["rtl/soc/soc_top.sv", "tb/system/tb_soc.sv"],
+        "unit_decoder",
+        "tb_decode_wrap",
+        "test_decoder",
+        [
+            "rtl/core/imm_gen.sv",
+            "rtl/core/decoder.sv",
+            "tb/unit/tb_decode_wrap.sv",
+        ],
     ),
 ]
 
 
 def run_iverilog_test(name: str, sources: list[str]) -> tuple[str, int, str]:
     vvp_out = BUILD_DIR / f"{name}.vvp"
-    compile_cmd = ["iverilog", "-g2012", "-Wall", "-o", str(vvp_out)] + [
-        str(ROOT / s) for s in sources
-    ]
+    compile_cmd = [
+        "iverilog", "-g2012", "-Wall", f"-I{ROOT / 'rtl/core'}",
+        "-o", str(vvp_out),
+    ] + [str(ROOT / s) for s in sources]
+
     comp = subprocess.run(compile_cmd, capture_output=True, text=True)
     if comp.returncode != 0:
         return "FAIL", 0, f"Compile error:\n{comp.stderr}"
@@ -43,22 +53,64 @@ def run_iverilog_test(name: str, sources: list[str]) -> tuple[str, int, str]:
     return "FAIL", cycles, output
 
 
+def run_cocotb_test(
+    name: str, toplevel: str, test_module: str, sources: list[str]
+) -> tuple[str, int, str]:
+    mk_dir = subprocess.check_output(
+        ["cocotb-config", "--makefiles"], text=True
+    ).strip()
+    sim_dir = BUILD_DIR / f"cocotb_{name}"
+    sim_dir.mkdir(parents=True, exist_ok=True)
+
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT / "tb/unit") + (
+        ":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
+    )
+
+    cmd = [
+        "make", "-f", f"{mk_dir}/Makefile.sim",
+        "SIM=icarus",
+        "TOPLEVEL_LANG=verilog",
+        "COCOTB_HDL_TIMEUNIT=1ns",
+        "COCOTB_HDL_TIMEPRECISION=1ps",
+        f"VERILOG_SOURCES={' '.join(str(ROOT / s) for s in sources)}",
+        f"COMPILE_ARGS=-I{ROOT / 'rtl/core'}",
+        f"COCOTB_TOPLEVEL={toplevel}",
+        f"COCOTB_TEST_MODULES={test_module}",
+        f"SIM_BUILD={sim_dir / 'sim_build'}",
+    ]
+    res = subprocess.run(cmd, cwd=sim_dir, env=env, capture_output=True, text=True)
+    output = res.stdout + res.stderr
+
+    # cocotb summary line: TESTS=N PASS=N FAIL=0 ...
+    m = re.search(r"TESTS=(\d+)\s+PASS=(\d+)\s+FAIL=(\d+)", output)
+    if res.returncode == 0 and m and int(m.group(3)) == 0 and int(m.group(2)) > 0:
+        return "PASS", int(m.group(1)), output
+    return "FAIL", 0, output
+
+
 def main() -> int:
     passed = 0
     failed = 0
     lines = []
 
-    header = f"{'TEST NAME':<30} | {'STATUS':<6} | {'CYCLES':>8}"
+    header = f"{'TEST NAME':<30} | {'STATUS':<6} | {'CYCLES/N':>8}"
     sep = "-" * len(header)
     lines.extend([header, sep])
 
-    for name, sources in TESTS:
-        status, cycles, raw_log = run_iverilog_test(name, sources)
-        if status == "PASS":
-            passed += 1
-        else:
-            failed += 1
-        lines.append(f"{name:<30} | {status:<6} | {cycles:>8}")
+    for name, sources in IVERILOG_TESTS:
+        status, count, raw_log = run_iverilog_test(name, sources)
+        passed += int(status == "PASS")
+        failed += int(status != "PASS")
+        lines.append(f"{name:<30} | {status:<6} | {count:>8}")
+        if status != "PASS":
+            lines.append(f"  >> Details for {name}:\n{raw_log.strip()}")
+
+    for name, top, mod, sources in COCOTB_TESTS:
+        status, count, raw_log = run_cocotb_test(name, top, mod, sources)
+        passed += int(status == "PASS")
+        failed += int(status != "PASS")
+        lines.append(f"{name:<30} | {status:<6} | {count:>8}")
         if status != "PASS":
             lines.append(f"  >> Details for {name}:\n{raw_log.strip()}")
 

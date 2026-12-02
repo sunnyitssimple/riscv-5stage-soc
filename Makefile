@@ -1,7 +1,8 @@
 # Top-level Makefile for 5-Stage RISC-V SoC
-
+SHELL := /bin/bash
 BUILD_DIR  := build
 REPORT_DIR := reports/sim
+RTL_INC    := -Irtl/core -y rtl/core -y rtl/periph -y rtl/soc
 RTL_SRCS   := $(wildcard rtl/core/*.sv rtl/periph/*.sv rtl/soc/*.sv)
 SYS_TB     := tb/system/tb_soc.sv
 
@@ -19,11 +20,16 @@ $(BUILD_DIR):
 
 lint: $(BUILD_DIR)
 	@echo "=== Running Verilator Lint ==="
-	$(VERILATOR) --lint-only -Wall $(RTL_SRCS) 2>&1 | tee $(BUILD_DIR)/lint.log
+	@rm -f $(BUILD_DIR)/lint.log
+	@set -o pipefail; \
+	for f in $(RTL_SRCS); do \
+		echo "Linting $$f"; \
+		$(VERILATOR) --lint-only -Wall $(RTL_INC) "$$f" 2>&1 | tee -a $(BUILD_DIR)/lint.log || exit 1; \
+	done
 
 sim: $(BUILD_DIR)
 	@echo "=== Running System Simulation ==="
-	$(IVERILOG) -g2012 -Wall -o $(BUILD_DIR)/tb_soc.vvp $(RTL_SRCS) $(SYS_TB)
+	$(IVERILOG) -g2012 -Wall -Irtl/core -o $(BUILD_DIR)/tb_soc.vvp $(RTL_SRCS) $(SYS_TB)
 	$(VVP) $(BUILD_DIR)/tb_soc.vvp | tee $(BUILD_DIR)/sim.log
 
 regress: $(BUILD_DIR)
@@ -34,10 +40,10 @@ report: $(BUILD_DIR)
 	@echo "=== Collecting Reports ==="
 	mkdir -p $(REPORT_DIR)
 	@for f in lint.log sim.log regress.log; do \
-	    if [ -f "$(BUILD_DIR)/$$f" ]; then \
-	        cp "$(BUILD_DIR)/$$f" "$(REPORT_DIR)/$$f"; \
-	        echo "Copied $(BUILD_DIR)/$$f -> $(REPORT_DIR)/$$f"; \
-	    fi; \
+		if [ -f "$(BUILD_DIR)/$$f" ]; then \
+			cp "$(BUILD_DIR)/$$f" "$(REPORT_DIR)/$$f"; \
+			echo "Copied $(BUILD_DIR)/$$f -> $(REPORT_DIR)/$$f"; \
+		fi; \
 	done
 
 clean:
