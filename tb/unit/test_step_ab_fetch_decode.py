@@ -12,7 +12,7 @@ PROGRAM = [
     (0x08, 0x002081B3, dict(rs1=1, rs2=2,  rd=3,  uses_rs1=1, uses_rs2=1, imm=0x00000002, alu_op=0,  reg_wen=1, mem_ren=0, mem_wen=0, is_br=0, is_jal=0)),
     (0x0C, 0x40110233, dict(rs1=2, rs2=1,  rd=4,  uses_rs1=1, uses_rs2=1, imm=0x00000401, alu_op=1,  reg_wen=1, mem_ren=0, mem_wen=0, is_br=0, is_jal=0)),
     (0x10, 0x0030A423, dict(rs1=1, rs2=3,  rd=8,  uses_rs1=1, uses_rs2=1, imm=0x00000008, alu_op=0,  reg_wen=0, mem_ren=0, mem_wen=1, is_br=0, is_jal=0)),
-    (0x14, 0x0080A283, dict(rs1=1, rs2=8,  rd=5,  uses_rs1=1, uses_rs2=0, imm=0x00000008, alu_op=0,  reg_wen=1, mem_ren=1, mem_wen=0, is_br=0, is_jal=0)),
+    (0x14, 0x0100A283, dict(rs1=1, rs2=16, rd=5,  uses_rs1=1, uses_rs2=0, imm=0x00000010, alu_op=0,  reg_wen=1, mem_ren=1, mem_wen=0, is_br=0, is_jal=0)),
     (0x18, 0x00208863, dict(rs1=1, rs2=2,  rd=16, uses_rs1=1, uses_rs2=1, imm=0x00000010, alu_op=0,  reg_wen=0, mem_ren=0, mem_wen=0, is_br=1, is_jal=0)),
     (0x1C, 0x020000EF, dict(rs1=0, rs2=0,  rd=1,  uses_rs1=0, uses_rs2=0, imm=0x00000020, alu_op=0,  reg_wen=1, mem_ren=0, mem_wen=0, is_br=0, is_jal=1)),
 ]

@@ -17,6 +17,18 @@ IVERILOG_TESTS = [
     ("sys_placeholder", ["rtl/soc/soc_top.sv", "tb/system/tb_soc.sv"]),
 ]
 
+CORE_SRCS = [
+    "rtl/core/imm_gen.sv",
+    "rtl/core/decoder.sv",
+    "rtl/core/regfile.sv",
+    "rtl/core/alu.sv",
+    "rtl/core/branch_unit.sv",
+    "rtl/core/forwarding_unit.sv",
+    "rtl/core/hazard_unit.sv",
+    "rtl/core/lsu.sv",
+    "rtl/core/riscv_core.sv",
+]
+
 # cocotb unit tests: (name, toplevel, test_module, [verilog_sources])
 COCOTB_TESTS = [
     (
@@ -89,45 +101,19 @@ COCOTB_TESTS = [
         "integ_step_ab_fetch_decode",
         "tb_core_ab_wrap",
         "test_step_ab_fetch_decode",
-        [
-            "rtl/soc/imem.sv",
-            "rtl/core/imm_gen.sv",
-            "rtl/core/decoder.sv",
-            "rtl/core/regfile.sv",
-            "rtl/core/riscv_core.sv",
-            "tb/unit/tb_core_ab_wrap.sv",
-        ],
-    ),
-    (
-        "integ_step_ab_fetch_decode",
-        "tb_core_ab_wrap",
-        "test_step_ab_fetch_decode",
-        [
-            "rtl/soc/imem.sv",
-            "rtl/core/imm_gen.sv",
-            "rtl/core/decoder.sv",
-            "rtl/core/regfile.sv",
-            "rtl/core/alu.sv",
-            "rtl/core/lsu.sv",
-            "rtl/core/riscv_core.sv",
-            "tb/unit/tb_core_ab_wrap.sv",
-        ],
+        ["rtl/soc/imem.sv"] + CORE_SRCS + ["tb/unit/tb_core_ab_wrap.sv"],
     ),
     (
         "integ_step_cd_exec_mem_wb",
         "tb_core_cd_wrap",
         "test_step_cd_exec_mem_wb",
-        [
-            "rtl/soc/imem.sv",
-            "rtl/soc/dmem.sv",
-            "rtl/core/imm_gen.sv",
-            "rtl/core/decoder.sv",
-            "rtl/core/regfile.sv",
-            "rtl/core/alu.sv",
-            "rtl/core/lsu.sv",
-            "rtl/core/riscv_core.sv",
-            "tb/unit/tb_core_cd_wrap.sv",
-        ],
+        ["rtl/soc/imem.sv", "rtl/soc/dmem.sv"] + CORE_SRCS + ["tb/unit/tb_core_cd_wrap.sv"],
+    ),
+    (
+        "integ_step_efgh_pipeline",
+        "tb_core_efgh_wrap",
+        "test_step_efgh_pipeline",
+        ["rtl/soc/imem.sv", "rtl/soc/dmem.sv"] + CORE_SRCS + ["tb/unit/tb_core_efgh_wrap.sv"],
     ),
 ]
 
@@ -165,7 +151,7 @@ def run_cocotb_test(
     if name == "integ_step_ab_fetch_decode":
         words = [
             "123450b7", "ff008113", "002081b3", "40110233",
-            "0030a423", "0080a283", "00208863", "020000ef",
+            "0030a423", "0100a283", "00208863", "020000ef",
         ]
         words += ["00000013"] * (256 - len(words))
         (sim_dir / "step_ab_imem.hex").write_text("\n".join(words) + "\n")
@@ -183,12 +169,21 @@ def run_cocotb_test(
         )
         if build_res.returncode != 0:
             return "FAIL", 0, f"SW build failed:\n{build_res.stdout}\n{build_res.stderr}"
-        (sim_dir / "step_ab_imem.hex").write_text(
-            "\n".join([
-                "123450b7", "ff008113", "002081b3", "40110233",
-                "0030a423", "0080a283", "00208863", "020000ef",
-            ]) + "\n"
+
+    if name == "integ_step_efgh_pipeline":
+        build_res = subprocess.run(
+            [
+                str(ROOT / "scripts/build_sw.sh"),
+                str(sim_dir),
+                "step_efgh",
+                str(ROOT / "sw/tests/step_efgh_hazards_ctrl.S"),
+            ],
+            capture_output=True,
+            text=True,
         )
+        if build_res.returncode != 0:
+            return "FAIL", 0, f"SW build failed:\n{build_res.stdout}\n{build_res.stderr}"
+
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "tb/unit") + (
         ":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
