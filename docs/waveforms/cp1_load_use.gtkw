@@ -1,0 +1,39 @@
+[dumpfile] "build/sim.vcd"
+[timestart] 0
+@28
+tb_soc.dut.u_core.clk
+tb_soc.dut.u_core.rst_n
+@200
+-IF Stage (Next-PC & Stall)
+@22
+tb_soc.dut.u_core.pc_reg[31:0]
+tb_soc.dut.u_core.imem_addr_o[31:0]
+@28
+tb_soc.dut.u_core.stall_pc
+@200
+-IF/ID Register (Held 1 Cycle)
+@28
+tb_soc.dut.u_core.stall_if_id
+tb_soc.dut.u_core.if_id_valid
+@22
+tb_soc.dut.u_core.if_id_pc[31:0]
+tb_soc.dut.u_core.if_id_instr[31:0]
+@200
+-ID/EX Register (Bubble Injected)
+@28
+tb_soc.dut.u_core.flush_id_ex
+tb_soc.dut.u_core.id_ex_valid
+@22
+tb_soc.dut.u_core.id_ex_pc[31:0]
+tb_soc.dut.u_core.id_ex_instr[31:0]
+@200
+-EX/MEM & MEM/WB (Load -> WB Forward)
+@28
+tb_soc.dut.u_core.ex_mem_valid
+@22
+tb_soc.dut.u_core.ex_mem_pc[31:0]
+@28
+tb_soc.dut.u_core.mem_wb_valid
+@22
+tb_soc.dut.u_core.mem_wb_pc[31:0]
+tb_soc.dut.u_core.fwd_a[1:0]
