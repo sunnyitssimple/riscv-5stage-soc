@@ -1,0 +1,6 @@
+TEST NAME                      | STATUS |   CYCLES
+--------------------------------------------------
+unit_placeholder               | PASS   |        1
+sys_placeholder                | PASS   |        6
+--------------------------------------------------
+SUMMARY: total=2 passed=2 failed=0

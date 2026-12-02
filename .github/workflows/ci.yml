@@ -1,0 +1,52 @@
+name: RTL Lint and Regression
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-regress:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Verilator and Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator iverilog python3
+
+      - name: Cache xPack RISC-V GCC toolchain
+        id: cache-riscv
+        uses: actions/cache@v4
+        with:
+          path: ~/tools/riscv-gcc
+          key: xpack-riscv-gcc-linux-x64-v1
+
+      - name: Download xPack RISC-V GCC (on cache miss)
+        if: steps.cache-riscv.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/tools
+          cd ~/tools
+          XPACK_URL=$(curl -s https://api.github.com/repos/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/latest \
+            | grep -o 'https://.*linux-x64\.tar\.gz' | head -n 1)
+          wget -q "$XPACK_URL" -O xpack-riscv.tar.gz
+          tar -xzf xpack-riscv.tar.gz
+          rm xpack-riscv.tar.gz
+          mv xpack-riscv-none-elf-gcc-* riscv-gcc
+
+      - name: Add RISC-V GCC to PATH and verify tool versions
+        run: |
+          echo "$HOME/tools/riscv-gcc/bin" >> $GITHUB_PATH
+          verilator --version
+          iverilog -V | head -n 1
+          ~/tools/riscv-gcc/bin/riscv-none-elf-gcc --version | head -n 1
+
+      - name: Run Lint
+        run: make lint
+
+      - name: Run Regression
+        run: make regress

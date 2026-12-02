@@ -1,0 +1,2 @@
+RESULT: PASS cycles=6
+tb/system/tb_soc.sv:31: $finish called at 75000 (1ps)

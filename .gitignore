@@ -1,0 +1,27 @@
+# Build and simulation outputs
+build/
+obj_dir/
+sim_build/
+*.vvp
+*.vcd
+*.fst
+*.log
+!reports/**/*.log
+
+# Compiled software intermediates
+*.o
+*.elf
+*.bin
+*.dump
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+results.xml
+
+# Vivado temporary files
+*.jou
+*.str
+.Xil/
+vivado*.log
