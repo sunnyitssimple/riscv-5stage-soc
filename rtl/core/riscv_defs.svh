@@ -63,4 +63,8 @@ localparam logic [1:0] CSR_RW   = 2'd1;
 localparam logic [1:0] CSR_RS   = 2'd2;
 localparam logic [1:0] CSR_RC   = 2'd3;
 
+// EX-Stage Forwarding Select
+localparam logic [1:0] FWD_NONE = 2'd0;
+localparam logic [1:0] FWD_MEM  = 2'd1;
+localparam logic [1:0] FWD_WB   = 2'd2;
 /* verilator lint_on UNUSEDPARAM */

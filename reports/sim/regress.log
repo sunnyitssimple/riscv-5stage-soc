@@ -6,5 +6,7 @@ unit_decoder                   | PASS   |        1
 unit_alu                       | PASS   |        2
 unit_regfile                   | PASS   |        2
 unit_branch_unit               | PASS   |        3
+unit_forwarding_unit           | PASS   |        1
+unit_hazard_unit               | PASS   |        1
 --------------------------------------------------
-SUMMARY: total=6 passed=6 failed=0
+SUMMARY: total=8 passed=8 failed=0

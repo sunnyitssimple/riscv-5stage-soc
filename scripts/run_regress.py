@@ -53,6 +53,22 @@ COCOTB_TESTS = [
             "rtl/core/branch_unit.sv",
         ],
     ),
+    (
+        "unit_forwarding_unit",
+        "forwarding_unit",
+        "test_forwarding_unit",
+        [
+            "rtl/core/forwarding_unit.sv",
+        ],
+    ),
+    (
+        "unit_hazard_unit",
+        "hazard_unit",
+        "test_hazard_unit",
+        [
+            "rtl/core/hazard_unit.sv",
+        ],
+    ),
 ]
 
 
