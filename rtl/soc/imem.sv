@@ -1,6 +1,6 @@
 module imem #(
     parameter int    DEPTH     = 8192, // 8192 x 32-bit = 32 KB
-    parameter string INIT_FILE = ""
+    parameter  INIT_FILE = ""
 ) (
     input  logic        clk,
     /* verilator lint_off UNUSEDSIGNAL */
@@ -20,7 +20,7 @@ module imem #(
         for (i = 0; i < DEPTH; i = i + 1) begin
             mem[i] = 32'h0000_0013; // NOP (addi x0, x0, 0)
         end
-        if (INIT_FILE != "") begin
+        if (|INIT_FILE) begin
             $readmemh(INIT_FILE, mem);
         end
     end

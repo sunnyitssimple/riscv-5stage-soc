@@ -1,6 +1,6 @@
 module dmem #(
     parameter int    DEPTH     = 8192, // 8192 x 32-bit = 32 KB
-    parameter string INIT_FILE = ""
+    parameter INIT_FILE = ""
 ) (
     input  logic        clk,
 
@@ -33,7 +33,7 @@ module dmem #(
         for (i = 0; i < DEPTH; i = i + 1) begin
             mem[i] = 32'h0000_0000;
         end
-        if (INIT_FILE != "") begin
+        if (|INIT_FILE) begin
             $readmemh(INIT_FILE, mem);
         end
     end

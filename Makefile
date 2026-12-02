@@ -28,9 +28,14 @@ lint: $(BUILD_DIR)
 	done
 
 sim: $(BUILD_DIR)
-	@echo "=== Running System Simulation ==="
+	@echo "=== Running System Simulation (cp1_cpi_load_use) ==="
+	./scripts/build_sw.sh $(BUILD_DIR)/sw/sim cp1_cpi_load_use sw/tests/cp1_cpi_load_use.S
 	$(IVERILOG) -g2012 -Wall -Irtl/core -o $(BUILD_DIR)/tb_soc.vvp $(RTL_SRCS) $(SYS_TB)
-	$(VVP) $(BUILD_DIR)/tb_soc.vvp | tee $(BUILD_DIR)/sim.log
+	$(VVP) $(BUILD_DIR)/tb_soc.vvp \
+		+IMEM=$(BUILD_DIR)/sw/sim/cp1_cpi_load_use_imem.hex \
+		+DMEM=$(BUILD_DIR)/sw/sim/cp1_cpi_load_use_dmem.hex \
+		+TRACE=$(BUILD_DIR)/sim_trace.log \
+		+VCD=$(BUILD_DIR)/sim.vcd | tee $(BUILD_DIR)/sim.log
 
 regress: $(BUILD_DIR)
 	@echo "=== Running Full Regression ==="

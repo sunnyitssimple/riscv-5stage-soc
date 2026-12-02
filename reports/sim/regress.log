@@ -1,7 +1,5 @@
 TEST NAME                      | STATUS | CYCLES/N
 --------------------------------------------------
-unit_placeholder               | PASS   |        1
-sys_placeholder                | PASS   |        6
 unit_decoder                   | PASS   |        1
 unit_alu                       | PASS   |        2
 unit_regfile                   | PASS   |        2
@@ -13,5 +11,11 @@ unit_dmem                      | PASS   |        1
 integ_step_ab_fetch_decode     | PASS   |        1
 integ_step_cd_exec_mem_wb      | PASS   |        1
 integ_step_efgh_pipeline       | PASS   |        1
+sys_hello_world                | PASS   |       14
+sys_cp1_alu_ui                 | PASS   |      183
+sys_cp1_mem_ls                 | PASS   |      166
+sys_cp1_branch_jump            | PASS   |      103
+sys_cp1_hazards                | PASS   |      121
+sys_cp1_cpi_load_use           | PASS   |       16
 --------------------------------------------------
-SUMMARY: total=13 passed=13 failed=0
+SUMMARY: total=17 passed=17 failed=0
