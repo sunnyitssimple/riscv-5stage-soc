@@ -69,6 +69,14 @@ COCOTB_TESTS = [
             "rtl/core/hazard_unit.sv",
         ],
     ),
+    (
+        "unit_lsu",
+        "lsu",
+        "test_lsu",
+        [
+            "rtl/core/lsu.sv",
+        ],
+    ),
 ]
 
 
