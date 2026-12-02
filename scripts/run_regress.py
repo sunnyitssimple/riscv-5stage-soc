@@ -45,6 +45,14 @@ COCOTB_TESTS = [
             "rtl/core/regfile.sv",
         ],
     ),
+    (
+        "unit_branch_unit",
+        "branch_unit",
+        "test_branch_unit",
+        [
+            "rtl/core/branch_unit.sv",
+        ],
+    ),
 ]
 
 
