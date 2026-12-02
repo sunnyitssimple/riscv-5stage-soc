@@ -98,6 +98,37 @@ COCOTB_TESTS = [
             "tb/unit/tb_core_ab_wrap.sv",
         ],
     ),
+    (
+        "integ_step_ab_fetch_decode",
+        "tb_core_ab_wrap",
+        "test_step_ab_fetch_decode",
+        [
+            "rtl/soc/imem.sv",
+            "rtl/core/imm_gen.sv",
+            "rtl/core/decoder.sv",
+            "rtl/core/regfile.sv",
+            "rtl/core/alu.sv",
+            "rtl/core/lsu.sv",
+            "rtl/core/riscv_core.sv",
+            "tb/unit/tb_core_ab_wrap.sv",
+        ],
+    ),
+    (
+        "integ_step_cd_exec_mem_wb",
+        "tb_core_cd_wrap",
+        "test_step_cd_exec_mem_wb",
+        [
+            "rtl/soc/imem.sv",
+            "rtl/soc/dmem.sv",
+            "rtl/core/imm_gen.sv",
+            "rtl/core/decoder.sv",
+            "rtl/core/regfile.sv",
+            "rtl/core/alu.sv",
+            "rtl/core/lsu.sv",
+            "rtl/core/riscv_core.sv",
+            "tb/unit/tb_core_cd_wrap.sv",
+        ],
+    ),
 ]
 
 
@@ -130,7 +161,28 @@ def run_cocotb_test(
     ).strip()
     sim_dir = BUILD_DIR / f"cocotb_{name}"
     sim_dir.mkdir(parents=True, exist_ok=True)
+
     if name == "integ_step_ab_fetch_decode":
+        words = [
+            "123450b7", "ff008113", "002081b3", "40110233",
+            "0030a423", "0080a283", "00208863", "020000ef",
+        ]
+        words += ["00000013"] * (256 - len(words))
+        (sim_dir / "step_ab_imem.hex").write_text("\n".join(words) + "\n")
+
+    if name == "integ_step_cd_exec_mem_wb":
+        build_res = subprocess.run(
+            [
+                str(ROOT / "scripts/build_sw.sh"),
+                str(sim_dir),
+                "step_cd",
+                str(ROOT / "sw/tests/step_cd_nop_padded.S"),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if build_res.returncode != 0:
+            return "FAIL", 0, f"SW build failed:\n{build_res.stdout}\n{build_res.stderr}"
         (sim_dir / "step_ab_imem.hex").write_text(
             "\n".join([
                 "123450b7", "ff008113", "002081b3", "40110233",
