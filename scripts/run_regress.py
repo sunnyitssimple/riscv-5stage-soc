@@ -37,6 +37,14 @@ COCOTB_TESTS = [
             "rtl/core/alu.sv",
         ],
     ),
+    (
+        "unit_regfile",
+        "regfile",
+        "test_regfile",
+        [
+            "rtl/core/regfile.sv",
+        ],
+    ),
 ]
 
 

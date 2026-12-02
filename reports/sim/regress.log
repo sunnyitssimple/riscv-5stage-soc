@@ -4,5 +4,6 @@ unit_placeholder               | PASS   |        1
 sys_placeholder                | PASS   |        6
 unit_decoder                   | PASS   |        1
 unit_alu                       | PASS   |        2
+unit_regfile                   | PASS   |        2
 --------------------------------------------------
-SUMMARY: total=4 passed=4 failed=0
+SUMMARY: total=5 passed=5 failed=0
