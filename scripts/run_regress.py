@@ -29,6 +29,14 @@ COCOTB_TESTS = [
             "tb/unit/tb_decode_wrap.sv",
         ],
     ),
+    (
+        "unit_alu",
+        "alu",
+        "test_alu",
+        [
+            "rtl/core/alu.sv",
+        ],
+    ),
 ]
 
 
@@ -67,13 +75,14 @@ def run_cocotb_test(
         ":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
     )
 
+    all_sources = [ROOT / "tb/unit/timescale.sv"] + [ROOT / s for s in sources]
     cmd = [
         "make", "-f", f"{mk_dir}/Makefile.sim",
         "SIM=icarus",
         "TOPLEVEL_LANG=verilog",
         "COCOTB_HDL_TIMEUNIT=1ns",
         "COCOTB_HDL_TIMEPRECISION=1ps",
-        f"VERILOG_SOURCES={' '.join(str(ROOT / s) for s in sources)}",
+        f"VERILOG_SOURCES={' '.join(str(s) for s in all_sources)}",
         f"COMPILE_ARGS=-I{ROOT / 'rtl/core'}",
         f"COCOTB_TOPLEVEL={toplevel}",
         f"COCOTB_TEST_MODULES={test_module}",
