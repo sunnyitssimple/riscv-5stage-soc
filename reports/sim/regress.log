@@ -11,6 +11,7 @@ unit_dmem                      | PASS   |        1
 unit_csr_file                  | PASS   |        3
 unit_clint                     | PASS   |        3
 unit_trap_controller           | PASS   |        3
+unit_uart                      | PASS   |        3
 integ_step_ab_fetch_decode     | PASS   |        1
 integ_step_cd_exec_mem_wb      | PASS   |        1
 integ_step_efgh_pipeline       | PASS   |        1
@@ -25,4 +26,4 @@ sys_cp2_exceptions             | PASS   |      518
 sys_cp2_csr_counters           | PASS   |      185
 sys_cp2_irq_precision          | PASS   |     6508
 --------------------------------------------------
-SUMMARY: total=24 passed=24 failed=0
+SUMMARY: total=25 passed=25 failed=0
