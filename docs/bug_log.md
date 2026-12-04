@@ -57,3 +57,13 @@ Log every bug at the moment it occurs. Never reconstruct entries later.
 - **Fix:** Changed `IMEM_INIT`/`DMEM_INIT`/`INIT_FILE` to untyped `parameter` declarations and guarded `$readmemh` with unary reduction-OR `if (|INIT_FILE)`.
 - **Commit:** `48f865d`
 - **Waveform / Evidence:** Clean `make lint` (0 warnings on Verilator 5.055) and clean `make sim` (`RESULT: PASS cycles=16 retired=10` on Icarus 12.0).
+
+### BUG-005: `cp2_exceptions.S` attempted to read IMEM instruction word over the Harvard data bus
+- **Date:** 2026-12-04
+- **Checkpoint:** CP2 (Step 19)
+- **Symptom:** `sys_cp2_exceptions` failed at check `44` (`RESULT: FAIL code=44`) when comparing `mtval` for an illegal `csrrw x0, mhartid, x0` instruction against `lw x5, 0(x11)`.
+- **How it was found:** Running `make regress` after adding the CP2 directed exception suite.
+- **Root cause:** `x11` held an IMEM address (`0x0000_xxxx`). In this Harvard SoC, the data bus only decodes DMEM (`0x1000_xxxx`) and CLINT (`0x0200_xxxx`), returning `0` for unmapped reads, so `lw` read `0` instead of the instruction encoding (`0xF1401073`).
+- **Fix:** Updated check `44` in `sw/tests/cp2_exceptions.S` to compare `mtval` directly against the known encoding `0xF1401073` (and corrected the hand-calculated worker golden constant in `sw/tests/cp2_irq_precision.S` from `0x18A` to `0xD4`).
+- **Commit:** `2cfe12e`
+- **Waveform / Evidence:** `reports/sim/regress.log` (`sys_cp2_exceptions`, `sys_cp2_csr_counters`, and `sys_cp2_irq_precision` all `PASS`, 24/24 total).

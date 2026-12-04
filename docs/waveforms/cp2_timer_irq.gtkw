@@ -1,0 +1,53 @@
+[dumpfile] "build/cp2_timer_irq.vcd"
+[timestart] 0
+@28
+tb_soc.dut.u_core.clk
+tb_soc.dut.u_core.rst_n
+@200
+-CLINT Timer & Interrupt Enables
+@22
+tb_soc.dut.u_clint.mtime_q[63:0]
+tb_soc.dut.u_clint.mtimecmp_q[63:0]
+@28
+tb_soc.dut.u_core.timer_irq_i
+tb_soc.dut.u_core.csr_mie_mtie
+tb_soc.dut.u_core.csr_mstatus_mie
+tb_soc.dut.u_core.u_csr_file.mstatus_mpie_q
+@200
+-Trap Controller (MEM Commit Point)
+@28
+tb_soc.dut.u_core.trap_enter
+tb_soc.dut.u_core.trap_squash
+tb_soc.dut.u_core.trap_flush
+tb_soc.dut.u_core.mret_exec
+tb_soc.dut.u_core.mret_flush
+@22
+tb_soc.dut.u_core.trap_mcause[31:0]
+tb_soc.dut.u_core.trap_mepc[31:0]
+tb_soc.dut.u_core.trap_redirect_pc[31:0]
+@200
+-Committed CSR State
+@22
+tb_soc.dut.u_core.u_csr_file.mcause_q[31:0]
+tb_soc.dut.u_core.u_csr_file.mepc_val[31:0]
+@200
+-Pipeline Stages (Flush & Redirect)
+@22
+tb_soc.dut.u_core.pc_reg[31:0]
+tb_soc.dut.u_core.imem_addr_o[31:0]
+@28
+tb_soc.dut.u_core.if_id_valid
+@22
+tb_soc.dut.u_core.if_id_pc[31:0]
+@28
+tb_soc.dut.u_core.id_ex_valid
+@22
+tb_soc.dut.u_core.id_ex_pc[31:0]
+@28
+tb_soc.dut.u_core.ex_mem_valid
+@22
+tb_soc.dut.u_core.ex_mem_pc[31:0]
+@28
+tb_soc.dut.u_core.mem_wb_valid
+@22
+tb_soc.dut.u_core.mem_wb_pc[31:0]
