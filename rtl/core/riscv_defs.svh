@@ -67,4 +67,24 @@ localparam logic [1:0] CSR_RC   = 2'd3;
 localparam logic [1:0] FWD_NONE = 2'd0;
 localparam logic [1:0] FWD_MEM  = 2'd1;
 localparam logic [1:0] FWD_WB   = 2'd2;
+
+// Machine-Mode CSR Addresses (Section 2.7)
+localparam logic [11:0] CSR_MSTATUS   = 12'h300;
+localparam logic [11:0] CSR_MISA      = 12'h301;
+localparam logic [11:0] CSR_MIE       = 12'h304;
+localparam logic [11:0] CSR_MTVEC     = 12'h305;
+localparam logic [11:0] CSR_MSCRATCH  = 12'h340;
+localparam logic [11:0] CSR_MEPC      = 12'h341;
+localparam logic [11:0] CSR_MCAUSE    = 12'h342;
+localparam logic [11:0] CSR_MTVAL     = 12'h343;
+localparam logic [11:0] CSR_MIP       = 12'h344;
+localparam logic [11:0] CSR_MCYCLE    = 12'hB00;
+localparam logic [11:0] CSR_MINSTRET  = 12'hB02;
+localparam logic [11:0] CSR_MCYCLEH   = 12'hB80;
+localparam logic [11:0] CSR_MINSTRETH = 12'hB82;
+localparam logic [11:0] CSR_MVENDORID = 12'hF11;
+localparam logic [11:0] CSR_MARCHID   = 12'hF12;
+localparam logic [11:0] CSR_MIMPID    = 12'hF13;
+localparam logic [11:0] CSR_MHARTID   = 12'hF14;
+
 /* verilator lint_on UNUSEDPARAM */

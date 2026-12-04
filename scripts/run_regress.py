@@ -45,6 +45,7 @@ COCOTB_TESTS = [
     ("unit_hazard_unit", "hazard_unit", "test_hazard_unit", ["rtl/core/hazard_unit.sv"]),
     ("unit_lsu", "lsu", "test_lsu", ["rtl/core/lsu.sv"]),
     ("unit_dmem", "dmem", "test_dmem", ["rtl/soc/dmem.sv"]),
+    ("unit_csr_file", "csr_file", "test_csr_file", ["rtl/core/csr_file.sv"]),
     (
         "integ_step_ab_fetch_decode",
         "tb_core_ab_wrap",

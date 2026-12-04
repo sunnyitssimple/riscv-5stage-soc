@@ -8,6 +8,7 @@ unit_forwarding_unit           | PASS   |        1
 unit_hazard_unit               | PASS   |        1
 unit_lsu                       | PASS   |        3
 unit_dmem                      | PASS   |        1
+unit_csr_file                  | PASS   |        3
 integ_step_ab_fetch_decode     | PASS   |        1
 integ_step_cd_exec_mem_wb      | PASS   |        1
 integ_step_efgh_pipeline       | PASS   |        1
@@ -18,4 +19,4 @@ sys_cp1_branch_jump            | PASS   |      103
 sys_cp1_hazards                | PASS   |      121
 sys_cp1_cpi_load_use           | PASS   |       16
 --------------------------------------------------
-SUMMARY: total=17 passed=17 failed=0
+SUMMARY: total=18 passed=18 failed=0
