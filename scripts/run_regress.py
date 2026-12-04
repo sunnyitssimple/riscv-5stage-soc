@@ -52,6 +52,8 @@ COCOTB_TESTS = [
     ("unit_clint", "clint", "test_clint", ["rtl/periph/clint.sv"]),
     ("unit_trap_controller", "trap_controller", "test_trap_controller", ["rtl/core/trap_controller.sv"]),
     ("unit_uart", "uart", "test_uart", ["rtl/periph/uart.sv"]),
+    ("unit_gpio", "gpio", "test_gpio", ["rtl/periph/gpio.sv"]),
+    ("unit_bus_interconnect", "bus_interconnect", "test_bus_interconnect", ["rtl/soc/bus_interconnect.sv"]),
     (
         "integ_step_ab_fetch_decode",
         "tb_core_ab_wrap",
