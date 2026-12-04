@@ -1,5 +1,5 @@
 VCD info: dumpfile build/sim.vcd opened for output.
-WARNING: tb/system/tb_soc.sv:53: $readmemh(build/sw/sim/cp1_cpi_load_use_imem.hex): Not enough words in the file for the requested range [0:8191].
-WARNING: tb/system/tb_soc.sv:60: $readmemh(build/sw/sim/cp1_cpi_load_use_dmem.hex): Not enough words in the file for the requested range [0:8191].
-RESULT: PASS cycles=16 retired=10
-tb/system/tb_soc.sv:117: $finish called at 175000 (1ps)
+WARNING: tb/system/tb_soc.sv:54: $readmemh(build/sw/sim/cp1_cpi_load_use_imem.hex): Not enough words in the file for the requested range [0:8191].
+WARNING: tb/system/tb_soc.sv:61: $readmemh(build/sw/sim/cp1_cpi_load_use_dmem.hex): Not enough words in the file for the requested range [0:8191].
+RESULT: PASS cycles=16 retired=10 traps=0
+tb/system/tb_soc.sv:133: $finish called at 175000 (1ps)

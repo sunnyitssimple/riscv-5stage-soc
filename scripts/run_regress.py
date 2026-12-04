@@ -20,12 +20,15 @@ CORE_SRCS = [
     "rtl/core/forwarding_unit.sv",
     "rtl/core/hazard_unit.sv",
     "rtl/core/lsu.sv",
+    "rtl/core/csr_file.sv",
+    "rtl/core/trap_controller.sv",
     "rtl/core/riscv_core.sv",
 ]
 
 SOC_SRCS = [
     "rtl/soc/imem.sv",
     "rtl/soc/dmem.sv",
+    "rtl/periph/clint.sv",
 ] + CORE_SRCS + [
     "rtl/soc/soc_top.sv",
 ]
@@ -76,6 +79,7 @@ SYS_DIRECTED_TESTS = [
     ("sys_cp1_branch_jump", "sw/tests/cp1_branch_jump.S"),
     ("sys_cp1_hazards",     "sw/tests/cp1_hazards.S"),
     ("sys_cp1_cpi_load_use","sw/tests/cp1_cpi_load_use.S"),
+    ("sys_cp2_smoke_csr_trap", "sw/tests/cp2_smoke_csr_trap.S"),
 ]
 
 

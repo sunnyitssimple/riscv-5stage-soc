@@ -20,5 +20,6 @@ sys_cp1_mem_ls                 | PASS   |      166
 sys_cp1_branch_jump            | PASS   |      103
 sys_cp1_hazards                | PASS   |      121
 sys_cp1_cpi_load_use           | PASS   |       16
+sys_cp2_smoke_csr_trap         | PASS   |      144
 --------------------------------------------------
-SUMMARY: total=20 passed=20 failed=0
+SUMMARY: total=21 passed=21 failed=0

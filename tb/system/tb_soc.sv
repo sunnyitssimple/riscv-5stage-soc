@@ -8,6 +8,7 @@ module tb_soc;
 
     integer cycles        = 0;
     integer retired_insts = 0;
+    integer trap_count    = 0;
     integer max_cycles    = 50000;
     integer trace_fd      = 0;
 
@@ -81,10 +82,25 @@ module tb_soc;
         end
     end
 
-    // Cycle counter, retirement monitor, halt detector, and watchdog
+    // Cycle counter, retirement & trap monitor, halt detector, and watchdog
     always @(posedge clk) begin
         if (rst_n) begin
             cycles <= cycles + 1;
+
+            // Log hardware trap entry at the MEM commit point
+            if (dut.u_core.trap_enter) begin
+                trap_count <= trap_count + 1;
+                if (trace_fd != 0) begin
+                    $fwrite(trace_fd, "TRAP mcause=0x%08x mepc=0x%08x mtval=0x%08x next_pc=0x%08x\n",
+                            dut.u_core.trap_mcause, dut.u_core.trap_mepc,
+                            dut.u_core.trap_mtval, dut.u_core.trap_redirect_pc);
+                end
+            end else if (dut.u_core.mret_exec) begin
+                if (trace_fd != 0) begin
+                    $fwrite(trace_fd, "MRET target_pc=0x%08x\n",
+                            dut.u_core.trap_redirect_pc);
+                end
+            end
 
             // Retirement monitor: logs every valid instruction leaving WB
             if (dut.u_core.mem_wb_valid) begin
@@ -108,11 +124,11 @@ module tb_soc;
                 if (wb_store_wen && (wb_store_addr == HALT_ADDR)) begin
                     if (trace_fd != 0) $fclose(trace_fd);
                     if (wb_store_data == 32'd1) begin
-                        $display("RESULT: PASS cycles=%0d retired=%0d",
-                                 cycles + 1, retired_insts + 1);
+                        $display("RESULT: PASS cycles=%0d retired=%0d traps=%0d",
+                                 cycles + 1, retired_insts + 1, trap_count);
                     end else begin
-                        $display("RESULT: FAIL code=%0d cycles=%0d retired=%0d",
-                                 wb_store_data, cycles + 1, retired_insts + 1);
+                        $display("RESULT: FAIL code=%0d cycles=%0d retired=%0d traps=%0d",
+                                 wb_store_data, cycles + 1, retired_insts + 1, trap_count);
                     end
                     $finish;
                 end
@@ -121,8 +137,8 @@ module tb_soc;
             // Watchdog timeout prevents hung pipelines from stalling CI
             if (cycles >= max_cycles) begin
                 if (trace_fd != 0) $fclose(trace_fd);
-                $display("RESULT: FAIL timeout=1 pc=0x%08x cycles=%0d retired=%0d",
-                         dut.u_core.pc_reg, cycles, retired_insts);
+                $display("RESULT: FAIL timeout=1 pc=0x%08x cycles=%0d retired=%0d traps=%0d",
+                         dut.u_core.pc_reg, cycles, retired_insts, trap_count);
                 $finish;
             end
         end

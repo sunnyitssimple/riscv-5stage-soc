@@ -8,7 +8,7 @@ module riscv_core #(
     output logic [31:0] imem_addr_o,
     input  logic [31:0] imem_rdata_i,
 
-    // Data memory interface (split read/write ports for sync dual-port BRAM)
+    // Data memory / MMIO interface (split read/write ports)
     output logic        dmem_ren_o,
     output logic [31:0] dmem_raddr_o,
     input  logic [31:0] dmem_rdata_i,
@@ -18,15 +18,13 @@ module riscv_core #(
     output logic [31:0] dmem_wdata_o,
     output logic [3:0]  dmem_wstrb_o,
 
-    // Machine timer interrupt input (wired in CP2)
-    /* verilator lint_off UNUSEDSIGNAL */
+    // Machine timer interrupt input (from CLINT -> mip.MTIP)
     input  logic        timer_irq_i
-    /* verilator lint_on UNUSEDSIGNAL */
 );
     `include "riscv_defs.svh"
 
     // =========================================================================
-    // Pipeline Control Signals (driven by hazard_unit and branch_unit)
+    // Pipeline Control & Trap Signals
     // =========================================================================
     logic        stall_pc;
     logic        stall_if_id;
@@ -39,6 +37,17 @@ module riscv_core #(
     logic [31:0] ex_target_pc;
     logic        las_hazard;
 
+    logic        trap_enter;
+    logic        mret_exec;
+    logic        trap_squash;
+    logic        trap_flush;
+    logic        mret_flush;
+    logic        trap_redirect_valid;
+    logic [31:0] trap_redirect_pc;
+    logic [31:0] trap_mepc;
+    logic [31:0] trap_mcause;
+    logic [31:0] trap_mtval;
+
     // =========================================================================
     // Stage 1: Instruction Fetch (IF) — Next-PC Addressing
     // =========================================================================
@@ -46,10 +55,12 @@ module riscv_core #(
     logic [31:0] pc_reg;
     logic [31:0] next_pc;
 
-    // Redirect priority: Reset -> (CP2 Trap/MRET) -> EX Branch/Jump -> Stall -> PC+4
+    // Redirect priority: Reset -> MEM Trap/MRET -> EX Branch/Jump -> Stall -> PC+4
     always_comb begin
         if (!if_valid) begin
             next_pc = RESET_PC;
+        end else if (trap_redirect_valid) begin
+            next_pc = trap_redirect_pc;
         end else if (ex_redirect) begin
             next_pc = ex_target_pc;
         end else if (stall_pc) begin
@@ -117,11 +128,6 @@ module riscv_core #(
     logic [2:0]  id_branch_op;
     logic        id_is_jal;
     logic        id_is_jalr;
-    logic [31:0] id_rs1_data;
-    logic [31:0] id_rs2_data;
-
-    /* verilator lint_off UNUSEDSIGNAL */
-    // Connected to CSR file & trap controller in CP2
     logic        id_csr_en;
     logic [1:0]  id_csr_op;
     logic        id_csr_imm;
@@ -129,7 +135,8 @@ module riscv_core #(
     logic        id_is_ebreak;
     logic        id_is_mret;
     logic        id_is_illegal;
-    /* verilator lint_on UNUSEDSIGNAL */
+    logic [31:0] id_rs1_data;
+    logic [31:0] id_rs2_data;
 
     decoder u_decoder (
         .instr_i        (if_id_instr),
@@ -209,6 +216,13 @@ module riscv_core #(
     logic [2:0]  id_ex_branch_op;
     logic        id_ex_is_jal;
     logic        id_ex_is_jalr;
+    logic        id_ex_csr_en;
+    logic [1:0]  id_ex_csr_op;
+    logic        id_ex_csr_imm;
+    logic        id_ex_is_ecall;
+    logic        id_ex_is_ebreak;
+    logic        id_ex_is_mret;
+    logic        id_ex_is_illegal;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -234,6 +248,13 @@ module riscv_core #(
             id_ex_branch_op    <= 3'b000;
             id_ex_is_jal       <= 1'b0;
             id_ex_is_jalr      <= 1'b0;
+            id_ex_csr_en       <= 1'b0;
+            id_ex_csr_op       <= CSR_NONE;
+            id_ex_csr_imm      <= 1'b0;
+            id_ex_is_ecall     <= 1'b0;
+            id_ex_is_ebreak    <= 1'b0;
+            id_ex_is_mret      <= 1'b0;
+            id_ex_is_illegal   <= 1'b0;
         end else if (flush_id_ex) begin
             id_ex_valid        <= 1'b0;
             id_ex_pc           <= 32'b0;
@@ -257,6 +278,13 @@ module riscv_core #(
             id_ex_branch_op    <= 3'b000;
             id_ex_is_jal       <= 1'b0;
             id_ex_is_jalr      <= 1'b0;
+            id_ex_csr_en       <= 1'b0;
+            id_ex_csr_op       <= CSR_NONE;
+            id_ex_csr_imm      <= 1'b0;
+            id_ex_is_ecall     <= 1'b0;
+            id_ex_is_ebreak    <= 1'b0;
+            id_ex_is_mret      <= 1'b0;
+            id_ex_is_illegal   <= 1'b0;
         end else if (!stall_id_ex) begin
             id_ex_valid        <= if_id_valid;
             id_ex_pc           <= if_id_pc;
@@ -280,10 +308,17 @@ module riscv_core #(
             id_ex_branch_op    <= id_branch_op;
             id_ex_is_jal       <= if_id_valid && id_is_jal;
             id_ex_is_jalr      <= if_id_valid && id_is_jalr;
+            id_ex_csr_en       <= if_id_valid && id_csr_en;
+            id_ex_csr_op       <= id_csr_op;
+            id_ex_csr_imm      <= id_csr_imm;
+            id_ex_is_ecall     <= if_id_valid && id_is_ecall;
+            id_ex_is_ebreak    <= if_id_valid && id_is_ebreak;
+            id_ex_is_mret      <= if_id_valid && id_is_mret;
+            id_ex_is_illegal   <= if_id_valid && id_is_illegal;
         end
     end
 
-    // Forward declarations of EX/MEM and MEM/WB fields needed in EX
+    // Forward declarations of EX/MEM, MEM/WB, and MEM CSR read needed in EX
     logic        ex_mem_valid;
     logic [31:0] ex_mem_pc;
     logic [31:0] ex_mem_instr;
@@ -297,10 +332,21 @@ module riscv_core #(
     logic        ex_mem_mem_wen;
     logic [1:0]  ex_mem_mem_size;
     logic        ex_mem_mem_unsigned;
+    logic        ex_mem_csr_en;
+    logic [1:0]  ex_mem_csr_op;
+    logic [31:0] ex_mem_csr_wdata;
+    logic        ex_mem_is_ecall;
+    logic        ex_mem_is_ebreak;
+    logic        ex_mem_is_mret;
+    logic        ex_mem_is_illegal;
+    logic        ex_mem_inst_misaligned;
+    logic [31:0] ex_mem_target_pc;
+
+    logic [31:0] mem_csr_rdata;
 
     logic        mem_wb_valid;
     /* verilator lint_off UNUSEDSIGNAL */
-    // Consumed by retirement monitor (Step 13) and RVFI
+    // Consumed by tb_soc retirement monitor and RVFI
     logic [31:0] mem_wb_pc;
     logic [31:0] mem_wb_instr;
     /* verilator lint_on UNUSEDSIGNAL */
@@ -320,11 +366,11 @@ module riscv_core #(
     logic [31:0] ex_op_b;
     logic [31:0] ex_alu_result;
     logic [31:0] ex_pc_plus4;
+    logic [31:0] ex_csr_wdata;
+    logic        ex_target_misaligned;
 
     /* verilator lint_off UNUSEDSIGNAL */
-    // ex_target_misaligned is routed to trap_controller in CP2
     logic        ex_branch_taken;
-    logic        ex_target_misaligned;
     /* verilator lint_on UNUSEDSIGNAL */
 
     forwarding_unit u_forwarding (
@@ -338,8 +384,14 @@ module riscv_core #(
         .fwd_b_o       (fwd_b)
     );
 
-    // Value forwarded from EX/MEM (ALU result or jump link PC+4; CSR added in CP2)
-    assign mem_fwd_data = (ex_mem_wb_sel == WB_PC4) ? ex_mem_pc_plus4 : ex_mem_alu_result;
+    // Value forwarded from EX/MEM (ALU result, jump link PC+4, or CSR read value)
+    always_comb begin
+        case (ex_mem_wb_sel)
+            WB_PC4:  mem_fwd_data = ex_mem_pc_plus4;
+            WB_CSR:  mem_fwd_data = mem_csr_rdata;
+            default: mem_fwd_data = ex_mem_alu_result;
+        endcase
+    end
 
     always_comb begin
         case (fwd_a)
@@ -365,7 +417,8 @@ module riscv_core #(
     end
 
     // Immediate select happens AFTER forwarding, only for ALU operand B
-    assign ex_op_b = (id_ex_op_b_sel == OP_B_IMM) ? id_ex_imm : ex_rs2_fwd;
+    assign ex_op_b      = (id_ex_op_b_sel == OP_B_IMM) ? id_ex_imm : ex_rs2_fwd;
+    assign ex_csr_wdata = id_ex_csr_imm ? {27'b0, id_ex_rs1_addr} : ex_rs1_fwd;
 
     alu u_alu (
         .op_a_i   (ex_op_a),
@@ -405,8 +458,8 @@ module riscv_core #(
         .ex_valid_i     (id_ex_valid),
         .ex_mem_ren_i   (id_ex_mem_ren),
         .ex_rd_addr_i   (id_ex_rd_addr),
-        .trap_flush_i   (1'b0),
-        .mret_flush_i   (1'b0),
+        .trap_flush_i   (trap_flush),
+        .mret_flush_i   (mret_flush),
         .ex_redirect_i  (ex_redirect),
         .las_hazard_i   (las_hazard),
         .stall_pc_o     (stall_pc),
@@ -417,8 +470,9 @@ module riscv_core #(
         .flush_ex_mem_o (flush_ex_mem)
     );
 
-    // Present load address in EX so synchronous BRAM data arrives in MEM
-    assign dmem_ren_o   = id_ex_valid && id_ex_mem_ren && !las_hazard;
+    // Suppress speculative read if EX is being stalled (LAS) or flushed (trap/MRET)
+    assign dmem_ren_o   = id_ex_valid && id_ex_mem_ren &&
+                          !las_hazard && !trap_flush && !mret_flush;
     assign dmem_raddr_o = ex_alu_result;
 
     // =========================================================================
@@ -426,60 +480,91 @@ module riscv_core #(
     // =========================================================================
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            ex_mem_valid        <= 1'b0;
-            ex_mem_pc           <= 32'b0;
-            ex_mem_instr        <= 32'h0000_0013;
-            ex_mem_rd_addr      <= 5'd0;
-            ex_mem_alu_result   <= 32'b0;
-            ex_mem_store_data   <= 32'b0;
-            ex_mem_pc_plus4     <= 32'b0;
-            ex_mem_reg_wen      <= 1'b0;
-            ex_mem_wb_sel       <= WB_ALU;
-            ex_mem_mem_ren      <= 1'b0;
-            ex_mem_mem_wen      <= 1'b0;
-            ex_mem_mem_size     <= MEM_WORD;
-            ex_mem_mem_unsigned <= 1'b0;
+            ex_mem_valid           <= 1'b0;
+            ex_mem_pc              <= 32'b0;
+            ex_mem_instr           <= 32'h0000_0013;
+            ex_mem_rd_addr         <= 5'd0;
+            ex_mem_alu_result      <= 32'b0;
+            ex_mem_store_data      <= 32'b0;
+            ex_mem_pc_plus4        <= 32'b0;
+            ex_mem_reg_wen         <= 1'b0;
+            ex_mem_wb_sel          <= WB_ALU;
+            ex_mem_mem_ren         <= 1'b0;
+            ex_mem_mem_wen         <= 1'b0;
+            ex_mem_mem_size        <= MEM_WORD;
+            ex_mem_mem_unsigned    <= 1'b0;
+            ex_mem_csr_en          <= 1'b0;
+            ex_mem_csr_op          <= CSR_NONE;
+            ex_mem_csr_wdata       <= 32'b0;
+            ex_mem_is_ecall        <= 1'b0;
+            ex_mem_is_ebreak       <= 1'b0;
+            ex_mem_is_mret         <= 1'b0;
+            ex_mem_is_illegal      <= 1'b0;
+            ex_mem_inst_misaligned <= 1'b0;
+            ex_mem_target_pc       <= 32'b0;
         end else if (flush_ex_mem) begin
-            ex_mem_valid        <= 1'b0;
-            ex_mem_pc           <= 32'b0;
-            ex_mem_instr        <= 32'h0000_0013;
-            ex_mem_rd_addr      <= 5'd0;
-            ex_mem_alu_result   <= 32'b0;
-            ex_mem_store_data   <= 32'b0;
-            ex_mem_pc_plus4     <= 32'b0;
-            ex_mem_reg_wen      <= 1'b0;
-            ex_mem_wb_sel       <= WB_ALU;
-            ex_mem_mem_ren      <= 1'b0;
-            ex_mem_mem_wen      <= 1'b0;
-            ex_mem_mem_size     <= MEM_WORD;
-            ex_mem_mem_unsigned <= 1'b0;
+            ex_mem_valid           <= 1'b0;
+            ex_mem_pc              <= 32'b0;
+            ex_mem_instr           <= 32'h0000_0013;
+            ex_mem_rd_addr         <= 5'd0;
+            ex_mem_alu_result      <= 32'b0;
+            ex_mem_store_data      <= 32'b0;
+            ex_mem_pc_plus4        <= 32'b0;
+            ex_mem_reg_wen         <= 1'b0;
+            ex_mem_wb_sel          <= WB_ALU;
+            ex_mem_mem_ren         <= 1'b0;
+            ex_mem_mem_wen         <= 1'b0;
+            ex_mem_mem_size        <= MEM_WORD;
+            ex_mem_mem_unsigned    <= 1'b0;
+            ex_mem_csr_en          <= 1'b0;
+            ex_mem_csr_op          <= CSR_NONE;
+            ex_mem_csr_wdata       <= 32'b0;
+            ex_mem_is_ecall        <= 1'b0;
+            ex_mem_is_ebreak       <= 1'b0;
+            ex_mem_is_mret         <= 1'b0;
+            ex_mem_is_illegal      <= 1'b0;
+            ex_mem_inst_misaligned <= 1'b0;
+            ex_mem_target_pc       <= 32'b0;
         end else begin
-            ex_mem_valid        <= id_ex_valid;
-            ex_mem_pc           <= id_ex_pc;
-            ex_mem_instr        <= id_ex_instr;
-            ex_mem_rd_addr      <= id_ex_rd_addr;
-            ex_mem_alu_result   <= ex_alu_result;
-            ex_mem_store_data   <= ex_rs2_fwd; // Forwarded rs2 for stores!
-            ex_mem_pc_plus4     <= ex_pc_plus4;
-            ex_mem_reg_wen      <= id_ex_valid && id_ex_reg_wen;
-            ex_mem_wb_sel       <= id_ex_wb_sel;
-            ex_mem_mem_ren      <= id_ex_valid && id_ex_mem_ren;
-            ex_mem_mem_wen      <= id_ex_valid && id_ex_mem_wen;
-            ex_mem_mem_size     <= id_ex_mem_size;
-            ex_mem_mem_unsigned <= id_ex_mem_unsigned;
+            ex_mem_valid           <= id_ex_valid;
+            ex_mem_pc              <= id_ex_pc;
+            ex_mem_instr           <= id_ex_instr;
+            ex_mem_rd_addr         <= id_ex_rd_addr;
+            ex_mem_alu_result      <= ex_alu_result;
+            ex_mem_store_data      <= ex_rs2_fwd;
+            ex_mem_pc_plus4        <= ex_pc_plus4;
+            ex_mem_reg_wen         <= id_ex_valid && id_ex_reg_wen;
+            ex_mem_wb_sel          <= id_ex_wb_sel;
+            ex_mem_mem_ren         <= id_ex_valid && id_ex_mem_ren;
+            ex_mem_mem_wen         <= id_ex_valid && id_ex_mem_wen;
+            ex_mem_mem_size        <= id_ex_mem_size;
+            ex_mem_mem_unsigned    <= id_ex_mem_unsigned;
+            ex_mem_csr_en          <= id_ex_valid && id_ex_csr_en;
+            ex_mem_csr_op          <= id_ex_csr_op;
+            ex_mem_csr_wdata       <= ex_csr_wdata;
+            ex_mem_is_ecall        <= id_ex_valid && id_ex_is_ecall;
+            ex_mem_is_ebreak       <= id_ex_valid && id_ex_is_ebreak;
+            ex_mem_is_mret         <= id_ex_valid && id_ex_is_mret;
+            ex_mem_is_illegal      <= id_ex_valid && id_ex_is_illegal;
+            ex_mem_inst_misaligned <= id_ex_valid && ex_target_misaligned;
+            ex_mem_target_pc       <= ex_target_pc;
         end
     end
 
     // =========================================================================
-    // Stage 4: Memory / Commit (MEM) — Load/Store Unit & WB Data Mux
+    // Stage 4: Memory / Commit (MEM) — LSU, CSR File, Trap Controller
     // =========================================================================
     logic [31:0] mem_load_data;
     logic [31:0] mem_wb_data_next;
-    /* verilator lint_off UNUSEDSIGNAL */
-    // Wired to trap_controller in CP2
     logic        mem_load_misaligned;
     logic        mem_store_misaligned;
-    /* verilator lint_on UNUSEDSIGNAL */
+    logic        mem_csr_illegal;
+
+    logic        csr_mstatus_mie;
+    logic        csr_mie_mtie;
+    logic        csr_mip_mtip;
+    logic [31:0] csr_mtvec;
+    logic [31:0] csr_mepc;
 
     lsu u_lsu (
         .valid_i            (ex_mem_valid),
@@ -487,7 +572,7 @@ module riscv_core #(
         .mem_wen_i          (ex_mem_mem_wen),
         .mem_size_i         (ex_mem_mem_size),
         .mem_unsigned_i     (ex_mem_mem_unsigned),
-        .trap_squash_i      (1'b0),
+        .trap_squash_i      (trap_squash),
         .addr_i             (ex_mem_alu_result),
         .store_data_i       (ex_mem_store_data),
         .mem_rdata_i        (dmem_rdata_i),
@@ -500,12 +585,76 @@ module riscv_core #(
         .store_misaligned_o (mem_store_misaligned)
     );
 
+    csr_file u_csr_file (
+        .clk               (clk),
+        .rst_n             (rst_n),
+        .valid_i           (ex_mem_valid),
+        .csr_en_i          (ex_mem_csr_en),
+        .csr_op_i          (ex_mem_csr_op),
+        .csr_addr_i        (ex_mem_instr[31:20]),
+        .csr_rs1_or_uimm_i (ex_mem_instr[19:15]),
+        .csr_wdata_i       (ex_mem_csr_wdata),
+        .trap_squash_i     (trap_squash),
+        .csr_rdata_o       (mem_csr_rdata),
+        .csr_illegal_o     (mem_csr_illegal),
+        .timer_irq_i       (timer_irq_i),
+        .instret_inc_i     (ex_mem_valid && !trap_squash),
+        .trap_enter_i      (trap_enter),
+        .trap_mepc_i       (trap_mepc),
+        .trap_mcause_i     (trap_mcause),
+        .trap_mtval_i      (trap_mtval),
+        .mret_exec_i       (mret_exec),
+        .mstatus_mie_o     (csr_mstatus_mie),
+        .mie_mtie_o        (csr_mie_mtie),
+        .mip_mtip_o        (csr_mip_mtip),
+        .mtvec_o           (csr_mtvec),
+        .mepc_o            (csr_mepc)
+    );
+
+    trap_controller u_trap_ctrl (
+        .mstatus_mie_i          (csr_mstatus_mie),
+        .mie_mtie_i             (csr_mie_mtie),
+        .mip_mtip_i             (csr_mip_mtip),
+        .mtvec_i                (csr_mtvec),
+        .mepc_i                 (csr_mepc),
+        .mem_valid_i            (ex_mem_valid),
+        .mem_illegal_i          (ex_mem_is_illegal),
+        .mem_csr_illegal_i      (mem_csr_illegal),
+        .mem_ecall_i            (ex_mem_is_ecall),
+        .mem_ebreak_i           (ex_mem_is_ebreak),
+        .mem_inst_misaligned_i  (ex_mem_inst_misaligned),
+        .mem_load_misaligned_i  (mem_load_misaligned),
+        .mem_store_misaligned_i (mem_store_misaligned),
+        .mem_mret_i             (ex_mem_is_mret),
+        .mem_instr_i            (ex_mem_instr),
+        .mem_alu_result_i       (ex_mem_alu_result),
+        .mem_target_pc_i        (ex_mem_target_pc),
+        .mem_pc_i               (ex_mem_pc),
+        .ex_valid_i             (id_ex_valid),
+        .ex_pc_i                (id_ex_pc),
+        .id_valid_i             (if_id_valid),
+        .id_pc_i                (if_id_pc),
+        .if_valid_i             (if_valid),
+        .if_pc_i                (pc_reg),
+        .pc_fallback_i          (pc_reg),
+        .trap_enter_o           (trap_enter),
+        .mret_exec_o            (mret_exec),
+        .trap_squash_o          (trap_squash),
+        .trap_flush_o           (trap_flush),
+        .mret_flush_o           (mret_flush),
+        .redirect_valid_o       (trap_redirect_valid),
+        .redirect_pc_o          (trap_redirect_pc),
+        .trap_mepc_o            (trap_mepc),
+        .trap_mcause_o          (trap_mcause),
+        .trap_mtval_o           (trap_mtval)
+    );
+
     always_comb begin
         case (ex_mem_wb_sel)
             WB_ALU:  mem_wb_data_next = ex_mem_alu_result;
             WB_MEM:  mem_wb_data_next = mem_load_data;
             WB_PC4:  mem_wb_data_next = ex_mem_pc_plus4;
-            WB_CSR:  mem_wb_data_next = 32'b0; // Wired in CP2
+            WB_CSR:  mem_wb_data_next = mem_csr_rdata;
             default: mem_wb_data_next = ex_mem_alu_result;
         endcase
     end
@@ -522,12 +671,12 @@ module riscv_core #(
             mem_wb_data    <= 32'b0;
             mem_wb_reg_wen <= 1'b0;
         end else begin
-            mem_wb_valid   <= ex_mem_valid;
+            mem_wb_valid   <= ex_mem_valid && !trap_squash;
             mem_wb_pc      <= ex_mem_pc;
             mem_wb_instr   <= ex_mem_instr;
             mem_wb_rd_addr <= ex_mem_rd_addr;
             mem_wb_data    <= mem_wb_data_next;
-            mem_wb_reg_wen <= ex_mem_valid && ex_mem_reg_wen;
+            mem_wb_reg_wen <= ex_mem_valid && ex_mem_reg_wen && !trap_squash;
         end
     end
 

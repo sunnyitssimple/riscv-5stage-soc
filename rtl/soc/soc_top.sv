@@ -21,25 +21,39 @@ module soc_top #(
     logic [31:0] dmem_wdata;
     logic [3:0]  dmem_wstrb;
 
-    // Address decode: DMEM occupies 0x1000_0000 .. 0x1000_7FFF (32 KB)
+    // Address decode:
+    //   CLINT: 0x0200_0000 .. 0x0200_FFFF (64 KB)
+    //   DMEM:  0x1000_0000 .. 0x1000_7FFF (32 KB)
     logic        dmem_sel_r;
-    logic        dmem_sel_r_q;
     logic        dmem_sel_w;
+    logic        clint_sel_r;
+    logic        clint_sel_w;
+    logic        dmem_sel_r_q;
+    logic        clint_sel_r_q;
+
     logic [31:0] dmem_ram_rdata;
+    logic [31:0] clint_rdata;
+    logic        timer_irq;
 
-    assign dmem_sel_r = (dmem_raddr[31:16] == 16'h1000) && !dmem_raddr[15];
-    assign dmem_sel_w = (dmem_waddr[31:16] == 16'h1000) && !dmem_waddr[15];
+    assign dmem_sel_r  = (dmem_raddr[31:16] == 16'h1000) && !dmem_raddr[15];
+    assign dmem_sel_w  = (dmem_waddr[31:16] == 16'h1000) && !dmem_waddr[15];
+    assign clint_sel_r = (dmem_raddr[31:16] == 16'h0200);
+    assign clint_sel_w = (dmem_waddr[31:16] == 16'h0200);
 
-    // Match 1-cycle synchronous BRAM read timing for the read return mux
+    // Match 1-cycle synchronous read timing for the read return mux
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            dmem_sel_r_q <= 1'b0;
+            dmem_sel_r_q  <= 1'b0;
+            clint_sel_r_q <= 1'b0;
         end else if (dmem_ren) begin
-            dmem_sel_r_q <= dmem_sel_r;
+            dmem_sel_r_q  <= dmem_sel_r;
+            clint_sel_r_q <= clint_sel_r;
         end
     end
 
-    assign core_dmem_rdata = dmem_sel_r_q ? dmem_ram_rdata : 32'b0;
+    assign core_dmem_rdata = dmem_sel_r_q  ? dmem_ram_rdata :
+                             clint_sel_r_q ? clint_rdata    :
+                                             32'b0;
 
     imem #(
         .DEPTH     (IMEM_DEPTH),
@@ -64,6 +78,19 @@ module soc_top #(
         .wdata_i (dmem_wdata)
     );
 
+    clint u_clint (
+        .clk         (clk),
+        .rst_n       (rst_n),
+        .ren_i       (dmem_ren && clint_sel_r),
+        .raddr_i     (dmem_raddr[15:0]),
+        .rdata_o     (clint_rdata),
+        .wen_i       (dmem_wen && clint_sel_w),
+        .wstrb_i     (dmem_wstrb),
+        .waddr_i     (dmem_waddr[15:0]),
+        .wdata_i     (dmem_wdata),
+        .timer_irq_o (timer_irq)
+    );
+
     riscv_core u_core (
         .clk          (clk),
         .rst_n        (rst_n),
@@ -76,6 +103,6 @@ module soc_top #(
         .dmem_waddr_o (dmem_waddr),
         .dmem_wdata_o (dmem_wdata),
         .dmem_wstrb_o (dmem_wstrb),
-        .timer_irq_i  (1'b0)
+        .timer_irq_i  (timer_irq)
     );
 endmodule
