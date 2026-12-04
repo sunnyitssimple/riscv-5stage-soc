@@ -87,4 +87,13 @@ localparam logic [11:0] CSR_MARCHID   = 12'hF12;
 localparam logic [11:0] CSR_MIMPID    = 12'hF13;
 localparam logic [11:0] CSR_MHARTID   = 12'hF14;
 
+// Machine-Mode Trap Causes (mcause)
+localparam logic [31:0] CAUSE_INST_MISALIGNED  = 32'd0;
+localparam logic [31:0] CAUSE_ILLEGAL_INSTR    = 32'd2;
+localparam logic [31:0] CAUSE_BREAKPOINT       = 32'd3;
+localparam logic [31:0] CAUSE_LOAD_MISALIGNED  = 32'd4;
+localparam logic [31:0] CAUSE_STORE_MISALIGNED = 32'd6;
+localparam logic [31:0] CAUSE_ECALL_M          = 32'd11;
+localparam logic [31:0] CAUSE_IRQ_MTIMER       = 32'h8000_0007;
+
 /* verilator lint_on UNUSEDPARAM */

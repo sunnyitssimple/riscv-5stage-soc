@@ -47,6 +47,7 @@ COCOTB_TESTS = [
     ("unit_dmem", "dmem", "test_dmem", ["rtl/soc/dmem.sv"]),
     ("unit_csr_file", "csr_file", "test_csr_file", ["rtl/core/csr_file.sv"]),
     ("unit_clint", "clint", "test_clint", ["rtl/periph/clint.sv"]),
+    ("unit_trap_controller", "trap_controller", "test_trap_controller", ["rtl/core/trap_controller.sv"]),
     (
         "integ_step_ab_fetch_decode",
         "tb_core_ab_wrap",

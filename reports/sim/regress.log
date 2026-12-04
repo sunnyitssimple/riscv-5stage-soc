@@ -10,6 +10,7 @@ unit_lsu                       | PASS   |        3
 unit_dmem                      | PASS   |        1
 unit_csr_file                  | PASS   |        3
 unit_clint                     | PASS   |        3
+unit_trap_controller           | PASS   |        3
 integ_step_ab_fetch_decode     | PASS   |        1
 integ_step_cd_exec_mem_wb      | PASS   |        1
 integ_step_efgh_pipeline       | PASS   |        1
@@ -20,4 +21,4 @@ sys_cp1_branch_jump            | PASS   |      103
 sys_cp1_hazards                | PASS   |      121
 sys_cp1_cpi_load_use           | PASS   |       16
 --------------------------------------------------
-SUMMARY: total=19 passed=19 failed=0
+SUMMARY: total=20 passed=20 failed=0
