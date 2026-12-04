@@ -80,6 +80,9 @@ SYS_DIRECTED_TESTS = [
     ("sys_cp1_hazards",     "sw/tests/cp1_hazards.S"),
     ("sys_cp1_cpi_load_use","sw/tests/cp1_cpi_load_use.S"),
     ("sys_cp2_smoke_csr_trap", "sw/tests/cp2_smoke_csr_trap.S"),
+    ("sys_cp2_exceptions",    "sw/tests/cp2_exceptions.S"),
+    ("sys_cp2_csr_counters",  "sw/tests/cp2_csr_counters.S"),
+    ("sys_cp2_irq_precision", "sw/tests/cp2_irq_precision.S"),
 ]
 
 

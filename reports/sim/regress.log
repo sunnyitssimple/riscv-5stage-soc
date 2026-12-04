@@ -21,5 +21,8 @@ sys_cp1_branch_jump            | PASS   |      103
 sys_cp1_hazards                | PASS   |      121
 sys_cp1_cpi_load_use           | PASS   |       16
 sys_cp2_smoke_csr_trap         | PASS   |      144
+sys_cp2_exceptions             | PASS   |      518
+sys_cp2_csr_counters           | PASS   |      185
+sys_cp2_irq_precision          | PASS   |     6508
 --------------------------------------------------
-SUMMARY: total=21 passed=21 failed=0
+SUMMARY: total=24 passed=24 failed=0
