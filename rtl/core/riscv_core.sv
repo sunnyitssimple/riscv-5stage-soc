@@ -138,6 +138,11 @@ module riscv_core #(
     logic [31:0] id_rs1_data;
     logic [31:0] id_rs2_data;
 
+    logic [1:0]  id_fwd_a;
+    logic [1:0]  id_fwd_b;
+    logic [31:0] ex_rs1_fwd;
+    logic [31:0] ex_rs2_fwd;
+
     decoder u_decoder (
         .instr_i        (if_id_instr),
         .rs1_addr_o     (id_rs1_addr),
@@ -198,7 +203,6 @@ module riscv_core #(
     logic [31:0] id_ex_pc;
     logic [31:0] id_ex_instr;
     logic [4:0]  id_ex_rs1_addr;
-    logic [4:0]  id_ex_rs2_addr;
     logic [4:0]  id_ex_rd_addr;
     logic [31:0] id_ex_rs1_data;
     logic [31:0] id_ex_rs2_data;
@@ -223,6 +227,8 @@ module riscv_core #(
     logic        id_ex_is_ebreak;
     logic        id_ex_is_mret;
     logic        id_ex_is_illegal;
+    (* max_fanout = 8 *) logic [1:0]  id_ex_fwd_a;
+    (* max_fanout = 8 *) logic [1:0]  id_ex_fwd_b;
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -230,7 +236,6 @@ module riscv_core #(
             id_ex_pc           <= 32'b0;
             id_ex_instr        <= 32'h0000_0013;
             id_ex_rs1_addr     <= 5'd0;
-            id_ex_rs2_addr     <= 5'd0;
             id_ex_rd_addr      <= 5'd0;
             id_ex_rs1_data     <= 32'b0;
             id_ex_rs2_data     <= 32'b0;
@@ -255,12 +260,13 @@ module riscv_core #(
             id_ex_is_ebreak    <= 1'b0;
             id_ex_is_mret      <= 1'b0;
             id_ex_is_illegal   <= 1'b0;
+            id_ex_fwd_a        <= FWD_NONE;
+            id_ex_fwd_b        <= FWD_NONE;
         end else if (flush_id_ex) begin
             id_ex_valid        <= 1'b0;
             id_ex_pc           <= 32'b0;
             id_ex_instr        <= 32'h0000_0013;
             id_ex_rs1_addr     <= 5'd0;
-            id_ex_rs2_addr     <= 5'd0;
             id_ex_rd_addr      <= 5'd0;
             id_ex_rs1_data     <= 32'b0;
             id_ex_rs2_data     <= 32'b0;
@@ -285,12 +291,19 @@ module riscv_core #(
             id_ex_is_ebreak    <= 1'b0;
             id_ex_is_mret      <= 1'b0;
             id_ex_is_illegal   <= 1'b0;
-        end else if (!stall_id_ex) begin
+            id_ex_fwd_a        <= FWD_NONE;
+            id_ex_fwd_b        <= FWD_NONE;
+        end else if (stall_id_ex) begin
+            // Capture any WB-forwarded operands before the retiring instruction leaves WB
+            id_ex_rs1_data     <= ex_rs1_fwd;
+            id_ex_rs2_data     <= ex_rs2_fwd;
+            id_ex_fwd_a        <= FWD_NONE;
+            id_ex_fwd_b        <= FWD_NONE;
+        end else begin
             id_ex_valid        <= if_id_valid;
             id_ex_pc           <= if_id_pc;
             id_ex_instr        <= if_id_instr;
             id_ex_rs1_addr     <= id_rs1_addr;
-            id_ex_rs2_addr     <= id_rs2_addr;
             id_ex_rd_addr      <= id_rd_addr;
             id_ex_rs1_data     <= id_rs1_data;
             id_ex_rs2_data     <= id_rs2_data;
@@ -315,6 +328,8 @@ module riscv_core #(
             id_ex_is_ebreak    <= if_id_valid && id_is_ebreak;
             id_ex_is_mret      <= if_id_valid && id_is_mret;
             id_ex_is_illegal   <= if_id_valid && id_is_illegal;
+            id_ex_fwd_a        <= id_fwd_a;
+            id_ex_fwd_b        <= id_fwd_b;
         end
     end
 
@@ -325,7 +340,6 @@ module riscv_core #(
     logic [4:0]  ex_mem_rd_addr;
     logic [31:0] ex_mem_alu_result;
     logic [31:0] ex_mem_store_data;
-    logic [31:0] ex_mem_pc_plus4;
     logic        ex_mem_reg_wen;
     logic [1:0]  ex_mem_wb_sel;
     logic        ex_mem_mem_ren;
@@ -344,9 +358,9 @@ module riscv_core #(
 
     logic [31:0] mem_csr_rdata;
 
-    logic        mem_wb_valid;
     /* verilator lint_off UNUSEDSIGNAL */
     // Consumed by tb_soc retirement monitor and RVFI
+    logic        mem_wb_valid;
     logic [31:0] mem_wb_pc;
     logic [31:0] mem_wb_instr;
     /* verilator lint_on UNUSEDSIGNAL */
@@ -359,9 +373,6 @@ module riscv_core #(
     // =========================================================================
     logic [1:0]  fwd_a;
     logic [1:0]  fwd_b;
-    logic [31:0] mem_fwd_data;
-    logic [31:0] ex_rs1_fwd;
-    logic [31:0] ex_rs2_fwd;
     logic [31:0] ex_op_a;
     logic [31:0] ex_op_b;
     logic [31:0] ex_alu_result;
@@ -373,35 +384,31 @@ module riscv_core #(
     logic        ex_branch_taken;
     /* verilator lint_on UNUSEDSIGNAL */
 
+    // Pre-compute forwarding selects in ID and register them into ID/EX.
+    // id_ex_reg_wen and ex_mem_reg_wen are already gated by valid bits.
     forwarding_unit u_forwarding (
-        .ex_rs1_addr_i (id_ex_rs1_addr),
-        .ex_rs2_addr_i (id_ex_rs2_addr),
-        .mem_reg_wen_i (ex_mem_valid && ex_mem_reg_wen),
-        .mem_rd_addr_i (ex_mem_rd_addr),
-        .wb_reg_wen_i  (mem_wb_valid && mem_wb_reg_wen),
-        .wb_rd_addr_i  (mem_wb_rd_addr),
-        .fwd_a_o       (fwd_a),
-        .fwd_b_o       (fwd_b)
+        .ex_rs1_addr_i (id_rs1_addr),
+        .ex_rs2_addr_i (id_rs2_addr),
+        .mem_reg_wen_i (id_ex_reg_wen),
+        .mem_rd_addr_i (id_ex_rd_addr),
+        .wb_reg_wen_i  (ex_mem_reg_wen),
+        .wb_rd_addr_i  (ex_mem_rd_addr),
+        .fwd_a_o       (id_fwd_a),
+        .fwd_b_o       (id_fwd_b)
     );
 
-    // Value forwarded from EX/MEM (ALU result, jump link PC+4, or CSR read value)
-    always_comb begin
-        case (ex_mem_wb_sel)
-            WB_PC4:  mem_fwd_data = ex_mem_pc_plus4;
-            WB_CSR:  mem_fwd_data = mem_csr_rdata;
-            default: mem_fwd_data = ex_mem_alu_result;
-        endcase
-    end
+    assign fwd_a = id_ex_fwd_a;
+    assign fwd_b = id_ex_fwd_b;
 
     always_comb begin
         case (fwd_a)
-            FWD_MEM: ex_rs1_fwd = mem_fwd_data;
+            FWD_MEM: ex_rs1_fwd = ex_mem_alu_result;
             FWD_WB:  ex_rs1_fwd = mem_wb_data;
             default: ex_rs1_fwd = id_ex_rs1_data;
         endcase
 
         case (fwd_b)
-            FWD_MEM: ex_rs2_fwd = mem_fwd_data;
+            FWD_MEM: ex_rs2_fwd = ex_mem_alu_result;
             FWD_WB:  ex_rs2_fwd = mem_wb_data;
             default: ex_rs2_fwd = id_ex_rs2_data;
         endcase
@@ -444,19 +451,23 @@ module riscv_core #(
         .misaligned_o   (ex_target_misaligned)
     );
 
-    // Load-After-Store conflict:
-    //   1. Exact same 32-bit word (DMEM or same MMIO register)
-    //   2. Any store followed immediately by a load in the same MMIO peripheral window
-    //      (CLINT 0x0200, UART 0x2000, GPIO 0x2001) so side-effecting writes commit first
-    logic ex_is_mmio;
-    assign ex_is_mmio = (ex_alu_result[31:16] == 16'h0200) ||
-                        (ex_alu_result[31:16] == 16'h2000) ||
-                        (ex_alu_result[31:16] == 16'h2001);
+    // Dedicated fast load/store address adder (rs1 + imm) off the full ALU path
+    logic [31:0] ex_mem_addr;
+    assign ex_mem_addr = ex_rs1_fwd + id_ex_imm;
 
+   // Registered-side MMIO store check (off the EX carry chain):
+    // Any load immediately following a store to CLINT/UART/GPIO stalls 1 cycle
+    // so side-effecting peripheral writes commit before the next read.
+    logic mem_is_mmio;
+    assign mem_is_mmio = (ex_mem_alu_result[31:16] == 16'h0200) ||
+                         (ex_mem_alu_result[31:16] == 16'h2000) ||
+                         (ex_mem_alu_result[31:16] == 16'h2001);
+
+    // Conservative low-bit word match (bits [7:2]) + registered MMIO store stall:
+    // Breaks the 32-bit carry + 30-bit compare chain feeding stall_pc -> imem_addr_o.
     assign las_hazard = id_ex_valid && id_ex_mem_ren &&
                         ex_mem_valid && ex_mem_mem_wen &&
-                        ((ex_alu_result[31:2] == ex_mem_alu_result[31:2]) ||
-                         (ex_is_mmio && (ex_alu_result[31:16] == ex_mem_alu_result[31:16])));
+                        (mem_is_mmio || (ex_mem_addr[7:2] == ex_mem_alu_result[7:2]));
 
     hazard_unit u_hazard (
         .id_valid_i     (if_id_valid),
@@ -465,7 +476,7 @@ module riscv_core #(
         .id_uses_rs1_i  (id_uses_rs1),
         .id_uses_rs2_i  (id_uses_rs2),
         .ex_valid_i     (id_ex_valid),
-        .ex_mem_ren_i   (id_ex_mem_ren),
+        .ex_mem_ren_i   (id_ex_mem_ren || id_ex_csr_en),
         .ex_rd_addr_i   (id_ex_rd_addr),
         .trap_flush_i   (trap_flush),
         .mret_flush_i   (mret_flush),
@@ -482,7 +493,12 @@ module riscv_core #(
     // Suppress speculative read if EX is being stalled (LAS) or flushed (trap/MRET)
     assign dmem_ren_o   = id_ex_valid && id_ex_mem_ren &&
                           !las_hazard && !trap_flush && !mret_flush;
-    assign dmem_raddr_o = ex_alu_result;
+    assign dmem_raddr_o = ex_mem_addr;
+
+    // Fold JAL/JALR link address (PC+4) before EX/MEM so MEM->EX forwarding
+    // reads ex_mem_alu_result directly with zero combinational mux delay.
+    logic [31:0] ex_result_val;
+    assign ex_result_val = (id_ex_wb_sel == WB_PC4) ? ex_pc_plus4 : ex_alu_result;
 
     // =========================================================================
     // EX/MEM Pipeline Register
@@ -495,7 +511,6 @@ module riscv_core #(
             ex_mem_rd_addr         <= 5'd0;
             ex_mem_alu_result      <= 32'b0;
             ex_mem_store_data      <= 32'b0;
-            ex_mem_pc_plus4        <= 32'b0;
             ex_mem_reg_wen         <= 1'b0;
             ex_mem_wb_sel          <= WB_ALU;
             ex_mem_mem_ren         <= 1'b0;
@@ -518,7 +533,6 @@ module riscv_core #(
             ex_mem_rd_addr         <= 5'd0;
             ex_mem_alu_result      <= 32'b0;
             ex_mem_store_data      <= 32'b0;
-            ex_mem_pc_plus4        <= 32'b0;
             ex_mem_reg_wen         <= 1'b0;
             ex_mem_wb_sel          <= WB_ALU;
             ex_mem_mem_ren         <= 1'b0;
@@ -539,9 +553,8 @@ module riscv_core #(
             ex_mem_pc              <= id_ex_pc;
             ex_mem_instr           <= id_ex_instr;
             ex_mem_rd_addr         <= id_ex_rd_addr;
-            ex_mem_alu_result      <= ex_alu_result;
+            ex_mem_alu_result      <= ex_result_val;
             ex_mem_store_data      <= ex_rs2_fwd;
-            ex_mem_pc_plus4        <= ex_pc_plus4;
             ex_mem_reg_wen         <= id_ex_valid && id_ex_reg_wen;
             ex_mem_wb_sel          <= id_ex_wb_sel;
             ex_mem_mem_ren         <= id_ex_valid && id_ex_mem_ren;
@@ -660,11 +673,9 @@ module riscv_core #(
 
     always_comb begin
         case (ex_mem_wb_sel)
-            WB_ALU:  mem_wb_data_next = ex_mem_alu_result;
             WB_MEM:  mem_wb_data_next = mem_load_data;
-            WB_PC4:  mem_wb_data_next = ex_mem_pc_plus4;
             WB_CSR:  mem_wb_data_next = mem_csr_rdata;
-            default: mem_wb_data_next = ex_mem_alu_result;
+            default: mem_wb_data_next = ex_mem_alu_result; // WB_ALU and WB_PC4
         endcase
     end
 
@@ -689,7 +700,7 @@ module riscv_core #(
         end
     end
 
-    assign wb_reg_wen = mem_wb_valid && mem_wb_reg_wen;
+    assign wb_reg_wen = mem_wb_reg_wen;
     assign wb_rd_addr = mem_wb_rd_addr;
     assign wb_rd_data = mem_wb_data;
 endmodule
