@@ -28,5 +28,6 @@ sys_cp2_exceptions             | PASS   |      518
 sys_cp2_csr_counters           | PASS   |      185
 sys_cp2_irq_precision          | PASS   |     6508
 sys_cp3_periph_uart_gpio       | PASS   |      505
+sys_cp3_preempt_sched          | PASS   |     9114
 --------------------------------------------------
-SUMMARY: total=28 passed=28 failed=0
+SUMMARY: total=29 passed=29 failed=0

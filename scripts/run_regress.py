@@ -90,6 +90,7 @@ SYS_DIRECTED_TESTS = [
     ("sys_cp2_csr_counters",  "sw/tests/cp2_csr_counters.S"),
     ("sys_cp2_irq_precision", "sw/tests/cp2_irq_precision.S"),
     ("sys_cp3_periph_uart_gpio", "sw/tests/cp3_periph_uart_gpio.S"),
+    ("sys_cp3_preempt_sched",    "sw/kernel/preempt_sched.S"),
 ]
 
 
