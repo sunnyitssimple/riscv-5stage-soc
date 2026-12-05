@@ -1,0 +1,32 @@
+[dumpfile] "build/cp3_preempt_switch.vcd"
+[timestart] 0
+@28
+tb_soc.dut.u_core.clk
+tb_soc.dut.u_core.rst_n
+@200
+-CLINT Timer & Trap Control
+@28
+tb_soc.dut.u_core.timer_irq_i
+tb_soc.dut.u_core.trap_enter
+tb_soc.dut.u_core.mret_exec
+@22
+tb_soc.dut.u_core.trap_mcause[31:0]
+tb_soc.dut.u_core.u_csr_file.mepc_val[31:0]
+@200
+-Core Execution & Stack Pointer Swap (wb_rd_addr == 02)
+@22
+tb_soc.dut.u_core.pc_reg[31:0]
+tb_soc.dut.u_core.mem_wb_pc[31:0]
+tb_soc.dut.u_core.wb_rd_addr[4:0]
+tb_soc.dut.u_core.wb_rd_data[31:0]
+@200
+-Peripherals (GPIO LEDs & UART 8N1 TX/RX)
+@22
+tb_soc.dut.gpio_out_o[15:0]
+@28
+tb_soc.dut.u_uart.tx_push
+@22
+tb_soc.dut.uart_wdata[7:0]
+@28
+tb_soc.dut.uart_tx_o
+tb_soc.dut.uart_rx_i

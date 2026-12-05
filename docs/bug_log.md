@@ -67,3 +67,24 @@ Log every bug at the moment it occurs. Never reconstruct entries later.
 - **Fix:** Updated check `44` in `sw/tests/cp2_exceptions.S` to compare `mtval` directly against the known encoding `0xF1401073` (and corrected the hand-calculated worker golden constant in `sw/tests/cp2_irq_precision.S` from `0x18A` to `0xD4`).
 - **Commit:** `2cfe12e`
 - **Waveform / Evidence:** `reports/sim/regress.log` (`sys_cp2_exceptions`, `sys_cp2_csr_counters`, and `sys_cp2_irq_precision` all `PASS`, 24/24 total).
+
+### BUG-006: UART RX FSM false-triggered on low stop bit due to level-sensitive `RX_IDLE`
+- **Date:** 2026-12-04
+- **Checkpoint:** CP3 (Step 21)
+- **Symptom:** `unit_uart` (`test_uart_rx_glitch_and_framing`) failed immediately after rejecting a framing-error byte (`stop_bit=0`), desynchronizing the subsequent valid multi-byte burst.
+- **How it was found:** Running `make regress` (`tb/unit/test_uart.py`) on Icarus Verilog 12.0 + cocotb 2.1.0.
+- **Root cause:** `RX_STOP` samples the stop bit at mid-bit and returns to `RX_IDLE` while the invalid `0` stop bit still occupies the second half of the bit period. Because `RX_IDLE` checked `if (!rx_sync2_q)` (level-triggered), it immediately re-entered `RX_START` on the remainder of the bad stop bit.
+- **Fix:** Added a registered `rx_prev_q` stage in `rtl/periph/uart.sv` and gated `RX_IDLE -> RX_START` on a true falling edge (`rx_fall = rx_prev_q && !rx_sync2_q`).
+- **Commit:** `cccb12c`
+- **Waveform / Evidence:** `reports/sim/regress.log` (`unit_uart | PASS | 3`).
+
+### BUG-007: Pipeline missed cross-register MMIO Load-After-Store hazards (and broad MMIO decode broke dummy-address unit test)
+- **Date:** 2026-12-04
+- **Checkpoint:** CP3 (Step 23)
+- **Symptom:** `sys_cp3_periph_uart_gpio` failed check `4` (`lw x6, 0(x10)` after `sw x5, 8(x10)` to `GPIO_OUT_SET`), reading stale `0x1234` even though `gpio_out` updated to `0x12F4`. An initial fix classifying all non-DMEM addresses as MMIO then caused `integ_step_ab_fetch_decode` to fail due to an unexpected stall on dummy address `0x1234_5010`.
+- **How it was found:** Running `make regress` after integrating `bus_interconnect`, `uart`, and `gpio` into `soc_top.sv`.
+- **Root cause:** `las_hazard` in `rtl/core/riscv_core.sv` only compared exact 32-bit word addresses (`[31:2]`), missing side-effecting MMIO writes that mutate another register offset within the same peripheral (e.g., `GPIO OUT_SET -> OUT`, `UART TXDATA -> STATUS`).
+- **Fix:** Extended `las_hazard` to stall whenever an EX load follows a MEM store within the same 64 KB window of an actual MMIO peripheral (`0x0200` CLINT, `0x2000` UART, `0x2001` GPIO), keeping DMEM and unmapped dummy addresses stall-free unless word addresses match.
+- **Commit:** `e54b651`
+- **Waveform / Evidence:** `reports/sim/regress.log` (`integ_step_ab_fetch_decode`, `sys_cp3_periph_uart_gpio`, and `sys_cp3_preempt_sched` all `PASS`, 29/29 total).
+
