@@ -28,7 +28,10 @@ CORE_SRCS = [
 SOC_SRCS = [
     "rtl/soc/imem.sv",
     "rtl/soc/dmem.sv",
+    "rtl/soc/bus_interconnect.sv",
     "rtl/periph/clint.sv",
+    "rtl/periph/uart.sv",
+    "rtl/periph/gpio.sv",
 ] + CORE_SRCS + [
     "rtl/soc/soc_top.sv",
 ]
@@ -86,6 +89,7 @@ SYS_DIRECTED_TESTS = [
     ("sys_cp2_exceptions",    "sw/tests/cp2_exceptions.S"),
     ("sys_cp2_csr_counters",  "sw/tests/cp2_csr_counters.S"),
     ("sys_cp2_irq_precision", "sw/tests/cp2_irq_precision.S"),
+    ("sys_cp3_periph_uart_gpio", "sw/tests/cp3_periph_uart_gpio.S"),
 ]
 
 

@@ -444,10 +444,19 @@ module riscv_core #(
         .misaligned_o   (ex_target_misaligned)
     );
 
-    // Same-word Load-After-Store conflict: EX load targets same 32-bit word as MEM store
+    // Load-After-Store conflict:
+    //   1. Exact same 32-bit word (DMEM or same MMIO register)
+    //   2. Any store followed immediately by a load in the same MMIO peripheral window
+    //      (CLINT 0x0200, UART 0x2000, GPIO 0x2001) so side-effecting writes commit first
+    logic ex_is_mmio;
+    assign ex_is_mmio = (ex_alu_result[31:16] == 16'h0200) ||
+                        (ex_alu_result[31:16] == 16'h2000) ||
+                        (ex_alu_result[31:16] == 16'h2001);
+
     assign las_hazard = id_ex_valid && id_ex_mem_ren &&
                         ex_mem_valid && ex_mem_mem_wen &&
-                        (ex_alu_result[31:2] == ex_mem_alu_result[31:2]);
+                        ((ex_alu_result[31:2] == ex_mem_alu_result[31:2]) ||
+                         (ex_is_mmio && (ex_alu_result[31:16] == ex_mem_alu_result[31:16])));
 
     hazard_unit u_hazard (
         .id_valid_i     (if_id_valid),

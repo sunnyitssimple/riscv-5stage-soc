@@ -3,18 +3,28 @@
 module tb_soc;
     localparam logic [31:0] HALT_ADDR = 32'h4000_0000;
 
-    logic clk   = 1'b0;
-    logic rst_n = 1'b0;
+    logic        clk   = 1'b0;
+    logic        rst_n = 1'b0;
+
+    logic        uart_tx;
+    logic        uart_rx;
+    logic [15:0] gpio_out;
+    logic [15:0] gpio_in = 16'hA55A;
+
+    // Physical serial loopback so bare-metal tests can verify 8N1 TX -> RX
+    assign uart_rx = uart_tx;
 
     integer cycles        = 0;
     integer retired_insts = 0;
     integer trap_count    = 0;
     integer max_cycles    = 50000;
     integer trace_fd      = 0;
+    integer uart_fd       = 0;
 
     reg [8*256-1:0] imem_file;
     reg [8*256-1:0] dmem_file;
     reg [8*256-1:0] trace_file;
+    reg [8*256-1:0] uart_log_file;
     reg [8*256-1:0] vcd_file;
 
     // 1-cycle delayed MEM store signals so each store logs with its WB retirement
@@ -24,8 +34,12 @@ module tb_soc;
     logic [3:0]  wb_store_strb;
 
     soc_top dut (
-        .clk   (clk),
-        .rst_n (rst_n)
+        .clk        (clk),
+        .rst_n      (rst_n),
+        .uart_tx_o  (uart_tx),
+        .uart_rx_i  (uart_rx),
+        .gpio_out_o (gpio_out),
+        .gpio_in_i  (gpio_in)
     );
 
     always #5 clk = ~clk;
@@ -44,6 +58,14 @@ module tb_soc;
             trace_fd = $fopen(trace_file, "w");
             if (trace_fd == 0) begin
                 $display("ERROR: failed to open trace file %0s", trace_file);
+                $finish;
+            end
+        end
+
+        if ($value$plusargs("UART_LOG=%s", uart_log_file)) begin
+            uart_fd = $fopen(uart_log_file, "w");
+            if (uart_fd == 0) begin
+                $display("ERROR: failed to open UART log file %0s", uart_log_file);
                 $finish;
             end
         end
@@ -82,10 +104,15 @@ module tb_soc;
         end
     end
 
-    // Cycle counter, retirement & trap monitor, halt detector, and watchdog
+    // Cycle counter, UART TX logger, retirement & trap monitor, halt detector, watchdog
     always @(posedge clk) begin
         if (rst_n) begin
             cycles <= cycles + 1;
+
+            // Log every byte accepted into the UART TX FIFO
+            if (dut.u_uart.tx_push && (uart_fd != 0)) begin
+                $fwrite(uart_fd, "%c", dut.uart_wdata[7:0]);
+            end
 
             // Log hardware trap entry at the MEM commit point
             if (dut.u_core.trap_enter) begin
@@ -123,12 +150,13 @@ module tb_soc;
                 // Check halt / tohost write upon retirement of the halt store
                 if (wb_store_wen && (wb_store_addr == HALT_ADDR)) begin
                     if (trace_fd != 0) $fclose(trace_fd);
+                    if (uart_fd != 0)  $fclose(uart_fd);
                     if (wb_store_data == 32'd1) begin
-                        $display("RESULT: PASS cycles=%0d retired=%0d traps=%0d",
-                                 cycles + 1, retired_insts + 1, trap_count);
+                        $display("RESULT: PASS cycles=%0d retired=%0d traps=%0d gpio_out=0x%04x",
+                                 cycles + 1, retired_insts + 1, trap_count, gpio_out);
                     end else begin
-                        $display("RESULT: FAIL code=%0d cycles=%0d retired=%0d traps=%0d",
-                                 wb_store_data, cycles + 1, retired_insts + 1, trap_count);
+                        $display("RESULT: FAIL code=%0d cycles=%0d retired=%0d traps=%0d gpio_out=0x%04x",
+                                 wb_store_data, cycles + 1, retired_insts + 1, trap_count, gpio_out);
                     end
                     $finish;
                 end
@@ -137,6 +165,7 @@ module tb_soc;
             // Watchdog timeout prevents hung pipelines from stalling CI
             if (cycles >= max_cycles) begin
                 if (trace_fd != 0) $fclose(trace_fd);
+                if (uart_fd != 0)  $fclose(uart_fd);
                 $display("RESULT: FAIL timeout=1 pc=0x%08x cycles=%0d retired=%0d traps=%0d",
                          dut.u_core.pc_reg, cycles, retired_insts, trap_count);
                 $finish;
