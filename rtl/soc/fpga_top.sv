@@ -9,14 +9,17 @@ module fpga_top #(
     input  logic [15:0] sw,        // 16 slide switches
     output logic [15:0] led        // 16 user LEDs
 );
-    // Synchronized button + 16-cycle Power-On Reset (POR) bridge.
+  // Synchronized button + 16-cycle Power-On Reset (POR) bridge.
     // Artix-7 bitstreams synthesize declaration initializers into FDRE INIT values.
-    /* verilator lint_off PROCASSINIT */
+`ifdef VERILATOR
+    logic [1:0] btn_sync_q;
+    logic [4:0] por_cnt_q;
+    logic       rst_n_q;
+`else
     logic [1:0] btn_sync_q = 2'b11;
     logic [4:0] por_cnt_q  = 5'd0;
     logic       rst_n_q    = 1'b0;
-    /* verilator lint_on PROCASSINIT */
-
+`endif
     always_ff @(posedge clk) begin
         btn_sync_q <= {btn_sync_q[0], btnC};
 
