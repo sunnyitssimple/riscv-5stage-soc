@@ -53,3 +53,7 @@ report: $(BUILD_DIR)
 
 clean:
 	rm -rf $(BUILD_DIR) obj_dir sim_build
+	
+formal:
+	mkdir -p build/formal reports/formal
+	bash -o pipefail -c "sby -f --prefix build/formal/riscv_core formal/riscv_core.sby | tee reports/formal/sby_run.log"

@@ -20,6 +20,23 @@ module riscv_core #(
 
     // Machine timer interrupt input (from CLINT -> mip.MTIP)
     input  logic        timer_irq_i
+`ifdef FORMAL
+    ,
+    output logic        rvfi_valid_o,
+    output logic [31:0] rvfi_instr_o,
+    output logic [31:0] rvfi_pc_rdata_o,
+    output logic [31:0] rvfi_pc_wdata_o,
+    output logic [31:0] rvfi_rs1_rdata_o,
+    output logic [31:0] rvfi_rs2_rdata_o,
+    output logic [4:0]  rvfi_rd_addr_o,
+    output logic [31:0] rvfi_rd_wdata_o,
+    output logic [31:0] rvfi_mem_addr_o,
+    output logic [31:0] rvfi_mem_rdata_o,
+    output logic [31:0] rvfi_mem_wdata_o,
+    output logic [3:0]  rvfi_mem_wstrb_o,
+    output logic        rvfi_trap_o,
+    output logic [31:0] rvfi_trap_pc_o
+`endif
 );
     `include "riscv_defs.svh"
 
@@ -455,7 +472,7 @@ module riscv_core #(
     logic [31:0] ex_mem_addr;
     assign ex_mem_addr = ex_rs1_fwd + id_ex_imm;
 
-   // Registered-side MMIO store check (off the EX carry chain):
+    // Registered-side MMIO store check (off the EX carry chain):
     // Any load immediately following a store to CLINT/UART/GPIO stalls 1 cycle
     // so side-effecting peripheral writes commit before the next read.
     logic mem_is_mmio;
@@ -572,6 +589,28 @@ module riscv_core #(
             ex_mem_target_pc       <= ex_target_pc;
         end
     end
+
+`ifdef FORMAL
+    logic [31:0] ex_mem_rs1_rdata_f;
+    logic [31:0] ex_mem_rs2_rdata_f;
+    logic        ex_mem_redirect_f;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            ex_mem_rs1_rdata_f <= 32'b0;
+            ex_mem_rs2_rdata_f <= 32'b0;
+            ex_mem_redirect_f  <= 1'b0;
+        end else if (flush_ex_mem) begin
+            ex_mem_rs1_rdata_f <= 32'b0;
+            ex_mem_rs2_rdata_f <= 32'b0;
+            ex_mem_redirect_f  <= 1'b0;
+        end else begin
+            ex_mem_rs1_rdata_f <= ex_rs1_fwd;
+            ex_mem_rs2_rdata_f <= ex_rs2_fwd;
+            ex_mem_redirect_f  <= id_ex_valid && ex_redirect;
+        end
+    end
+`endif
 
     // =========================================================================
     // Stage 4: Memory / Commit (MEM) — LSU, CSR File, Trap Controller
@@ -703,4 +742,60 @@ module riscv_core #(
     assign wb_reg_wen = mem_wb_reg_wen;
     assign wb_rd_addr = mem_wb_rd_addr;
     assign wb_rd_data = mem_wb_data;
+
+`ifdef FORMAL
+    logic [31:0] mem_pc_wdata_f;
+    assign mem_pc_wdata_f = mret_exec         ? csr_mepc :
+                            ex_mem_redirect_f ? ex_mem_target_pc :
+                                                (ex_mem_pc + 32'd4);
+
+    logic [31:0] mem_wb_pc_wdata_f;
+    logic [31:0] mem_wb_rs1_rdata_f;
+    logic [31:0] mem_wb_rs2_rdata_f;
+    logic [31:0] mem_wb_mem_addr_f;
+    logic [31:0] mem_wb_mem_rdata_f;
+    logic [31:0] mem_wb_mem_wdata_f;
+    logic [3:0]  mem_wb_mem_wstrb_f;
+    logic        mem_wb_trap_f;
+    logic [31:0] mem_wb_trap_pc_f;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            mem_wb_pc_wdata_f  <= 32'b0;
+            mem_wb_rs1_rdata_f <= 32'b0;
+            mem_wb_rs2_rdata_f <= 32'b0;
+            mem_wb_mem_addr_f  <= 32'b0;
+            mem_wb_mem_rdata_f <= 32'b0;
+            mem_wb_mem_wdata_f <= 32'b0;
+            mem_wb_mem_wstrb_f <= 4'b0;
+            mem_wb_trap_f      <= 1'b0;
+            mem_wb_trap_pc_f   <= 32'b0;
+        end else begin
+            mem_wb_pc_wdata_f  <= mem_pc_wdata_f;
+            mem_wb_rs1_rdata_f <= ex_mem_rs1_rdata_f;
+            mem_wb_rs2_rdata_f <= ex_mem_rs2_rdata_f;
+            mem_wb_mem_addr_f  <= ex_mem_alu_result;
+            mem_wb_mem_rdata_f <= dmem_rdata_i;
+            mem_wb_mem_wdata_f <= dmem_wdata_o;
+            mem_wb_mem_wstrb_f <= dmem_wen_o ? dmem_wstrb_o : 4'b0;
+            mem_wb_trap_f      <= trap_enter;
+            mem_wb_trap_pc_f   <= trap_redirect_pc;
+        end
+    end
+
+    assign rvfi_valid_o     = mem_wb_valid;
+    assign rvfi_instr_o     = mem_wb_instr;
+    assign rvfi_pc_rdata_o  = mem_wb_pc;
+    assign rvfi_pc_wdata_o  = mem_wb_pc_wdata_f;
+    assign rvfi_rs1_rdata_o = mem_wb_rs1_rdata_f;
+    assign rvfi_rs2_rdata_o = mem_wb_rs2_rdata_f;
+    assign rvfi_rd_addr_o   = mem_wb_reg_wen ? mem_wb_rd_addr : 5'd0;
+    assign rvfi_rd_wdata_o  = (mem_wb_reg_wen && (mem_wb_rd_addr != 5'd0)) ? mem_wb_data : 32'b0;
+    assign rvfi_mem_addr_o  = mem_wb_mem_addr_f;
+    assign rvfi_mem_rdata_o = mem_wb_mem_rdata_f;
+    assign rvfi_mem_wdata_o = mem_wb_mem_wdata_f;
+    assign rvfi_mem_wstrb_o = mem_wb_mem_wstrb_f;
+    assign rvfi_trap_o      = mem_wb_trap_f;
+    assign rvfi_trap_pc_o   = mem_wb_trap_pc_f;
+`endif
 endmodule

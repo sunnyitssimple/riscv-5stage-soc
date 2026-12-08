@@ -1,0 +1,146 @@
+SBY 18:30:20 [build/formal/riscv_core_bmc] Removing directory '/home/sunny/riscv-soc/build/formal/riscv_core_bmc'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/riscv_defs.svh' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/riscv_defs.svh'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/alu.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/alu.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/branch_unit.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/branch_unit.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/csr_file.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/csr_file.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/decoder.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/decoder.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/forwarding_unit.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/forwarding_unit.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/hazard_unit.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/hazard_unit.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/imm_gen.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/imm_gen.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/lsu.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/lsu.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/regfile.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/regfile.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/trap_controller.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/trap_controller.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/rtl/core/riscv_core.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/riscv_core.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] Copy '/home/sunny/riscv-soc/formal/riscv_core_formal.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_bmc/src/riscv_core_formal.sv'.
+SBY 18:30:20 [build/formal/riscv_core_bmc] engine_0: smtbmc bitwuzla
+SBY 18:30:20 [build/formal/riscv_core_cover] Removing directory '/home/sunny/riscv-soc/build/formal/riscv_core_cover'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/riscv_defs.svh' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/riscv_defs.svh'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/alu.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/alu.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/branch_unit.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/branch_unit.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/csr_file.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/csr_file.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/decoder.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/decoder.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/forwarding_unit.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/forwarding_unit.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/hazard_unit.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/hazard_unit.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/imm_gen.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/imm_gen.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/lsu.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/lsu.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/regfile.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/regfile.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/trap_controller.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/trap_controller.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/rtl/core/riscv_core.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/riscv_core.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] Copy '/home/sunny/riscv-soc/formal/riscv_core_formal.sv' to '/home/sunny/riscv-soc/build/formal/riscv_core_cover/src/riscv_core_formal.sv'.
+SBY 18:30:20 [build/formal/riscv_core_cover] engine_0: smtbmc z3
+SBY 18:30:20 [build/formal/riscv_core_bmc] base: starting process "cd build/formal/riscv_core_bmc/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 18:30:20 [build/formal/riscv_core_cover] base: starting process "cd build/formal/riscv_core_cover/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 18:30:20 [build/formal/riscv_core_bmc] base: Warning: Replacing memory \regs with list of registers. See regfile.sv:22
+SBY 18:30:20 [build/formal/riscv_core_cover] base: Warning: Replacing memory \regs with list of registers. See regfile.sv:22
+SBY 18:30:20 [build/formal/riscv_core_bmc] base: finished (returncode=0)
+SBY 18:30:20 [build/formal/riscv_core_bmc] prep: starting process "cd build/formal/riscv_core_bmc/model; yosys -ql design_prep.log design_prep.ys"
+SBY 18:30:20 [build/formal/riscv_core_cover] base: finished (returncode=0)
+SBY 18:30:20 [build/formal/riscv_core_cover] prep: starting process "cd build/formal/riscv_core_cover/model; yosys -ql design_prep.log design_prep.ys"
+SBY 18:30:21 [build/formal/riscv_core_cover] prep: finished (returncode=0)
+SBY 18:30:21 [build/formal/riscv_core_cover] smt2: starting process "cd build/formal/riscv_core_cover/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 18:30:21 [build/formal/riscv_core_bmc] prep: finished (returncode=0)
+SBY 18:30:21 [build/formal/riscv_core_bmc] smt2: starting process "cd build/formal/riscv_core_bmc/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 18:30:21 [build/formal/riscv_core_cover] smt2: finished (returncode=0)
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: starting process "cd build/formal/riscv_core_cover; yosys-smtbmc -s z3 --presat -c --noprogress -t 16  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY 18:30:21 [build/formal/riscv_core_bmc] smt2: finished (returncode=0)
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: starting process "cd build/formal/riscv_core_bmc; yosys-smtbmc -s bitwuzla --presat --unroll --noprogress -t 14  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Solver: z3
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Solver: bitwuzla
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Checking cover reachability in step 6..
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Checking cover reachability in step 7..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assertions in step 4..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assumptions in step 5..
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Reached cover statement in step 7 at riscv_core_formal: riscv_core_formal.sv:354.13-354.30 (_witness_.check_riscv_core_formal_sv_354_cover_246)
+SBY 18:30:21 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assertions in step 5..
+SBY 18:30:21 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assumptions in step 6..
+SBY 18:30:22 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY 18:30:22 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY 18:30:22 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY 18:30:22 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assertions in step 6..
+SBY 18:30:22 [build/formal/riscv_core_cover] engine_0: ##   0:00:00  Checking cover reachability in step 7..
+SBY 18:30:22 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assumptions in step 7..
+SBY 18:30:22 [build/formal/riscv_core_bmc] engine_0: ##   0:00:00  Checking assertions in step 7..
+SBY 18:30:22 [build/formal/riscv_core_cover] engine_0: ##   0:00:01  Reached cover statement in step 7 at riscv_core_formal: riscv_core_formal.sv:351.13-351.70 (_witness_.check_riscv_core_formal_sv_351_cover_234)
+SBY 18:30:22 [build/formal/riscv_core_cover] engine_0: ##   0:00:01  Writing trace to VCD file: engine_0/trace1.vcd
+SBY 18:30:22 [build/formal/riscv_core_cover] engine_0: ##   0:00:01  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY 18:30:22 [build/formal/riscv_core_cover] engine_0: ##   0:00:01  Writing trace to constraints file: engine_0/trace1.smtc
+SBY 18:30:22 [build/formal/riscv_core_cover] engine_0: ##   0:00:01  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY 18:30:22 [build/formal/riscv_core_cover] engine_0: ##   0:00:01  Checking cover reachability in step 7..
+SBY 18:30:22 [build/formal/riscv_core_bmc] engine_0: ##   0:00:01  Checking assumptions in step 8..
+SBY 18:30:22 [build/formal/riscv_core_bmc] engine_0: ##   0:00:01  Checking assertions in step 8..
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Reached cover statement in step 7 at riscv_core_formal: riscv_core_formal.sv:352.13-352.45 (_witness_.check_riscv_core_formal_sv_352_cover_238)
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Writing trace to VCD file: engine_0/trace2.vcd
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Writing trace to Verilog testbench: engine_0/trace2_tb.v
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Writing trace to constraints file: engine_0/trace2.smtc
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Writing trace to Yosys witness file: engine_0/trace2.yw
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Checking cover reachability in step 7..
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Reached cover statement in step 7 at riscv_core_formal: riscv_core_formal.sv:353.13-353.101 (_witness_.check_riscv_core_formal_sv_353_cover_240)
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Writing trace to VCD file: engine_0/trace3.vcd
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Writing trace to Verilog testbench: engine_0/trace3_tb.v
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Writing trace to constraints file: engine_0/trace3.smtc
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Writing trace to Yosys witness file: engine_0/trace3.yw
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Checking cover reachability in step 7..
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Checking cover reachability in step 8..
+SBY 18:30:23 [build/formal/riscv_core_cover] engine_0: ##   0:00:02  Checking cover reachability in step 9..
+SBY 18:30:25 [build/formal/riscv_core_cover] engine_0: ##   0:00:04  Checking cover reachability in step 10..
+SBY 18:30:25 [build/formal/riscv_core_bmc] engine_0: ##   0:00:04  Checking assumptions in step 9..
+SBY 18:30:25 [build/formal/riscv_core_bmc] engine_0: ##   0:00:04  Checking assertions in step 9..
+SBY 18:30:26 [build/formal/riscv_core_cover] engine_0: ##   0:00:05  Checking cover reachability in step 11..
+SBY 18:30:26 [build/formal/riscv_core_cover] engine_0: ##   0:00:05  Checking cover reachability in step 12..
+SBY 18:30:26 [build/formal/riscv_core_cover] engine_0: ##   0:00:05  Checking cover reachability in step 13..
+SBY 18:30:29 [build/formal/riscv_core_bmc] engine_0: ##   0:00:08  Checking assumptions in step 10..
+SBY 18:30:30 [build/formal/riscv_core_bmc] engine_0: ##   0:00:08  Checking assertions in step 10..
+SBY 18:30:30 [build/formal/riscv_core_cover] engine_0: ##   0:00:09  Reached cover statement in step 13 at riscv_core_formal: riscv_core_formal.sv:350.13-350.39 (_witness_.check_riscv_core_formal_sv_350_cover_232)
+SBY 18:30:30 [build/formal/riscv_core_cover] engine_0: ##   0:00:09  Writing trace to VCD file: engine_0/trace4.vcd
+SBY 18:30:31 [build/formal/riscv_core_cover] engine_0: ##   0:00:09  Writing trace to Verilog testbench: engine_0/trace4_tb.v
+SBY 18:30:31 [build/formal/riscv_core_cover] engine_0: ##   0:00:09  Writing trace to constraints file: engine_0/trace4.smtc
+SBY 18:30:31 [build/formal/riscv_core_cover] engine_0: ##   0:00:09  Writing trace to Yosys witness file: engine_0/trace4.yw
+SBY 18:30:31 [build/formal/riscv_core_cover] engine_0: ##   0:00:09  Status: passed
+SBY 18:30:31 [build/formal/riscv_core_cover] engine_0: finished (returncode=0)
+SBY 18:30:31 [build/formal/riscv_core_cover] engine_0: Status returned by engine: pass
+SBY 18:30:31 [build/formal/riscv_core_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:10 (10)
+SBY 18:30:31 [build/formal/riscv_core_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:11 (11)
+SBY 18:30:31 [build/formal/riscv_core_cover] summary: engine_0 (smtbmc z3) returned pass
+SBY 18:30:31 [build/formal/riscv_core_cover] summary: cover trace: build/formal/riscv_core_cover/engine_0/trace0.vcd
+SBY 18:30:31 [build/formal/riscv_core_cover] summary:   reached cover statement riscv_core_formal._witness_.check_riscv_core_formal_sv_354_cover_246 at riscv_core_formal.sv:354.13-354.30 step 7
+SBY 18:30:31 [build/formal/riscv_core_cover] summary: cover trace: build/formal/riscv_core_cover/engine_0/trace1.vcd
+SBY 18:30:31 [build/formal/riscv_core_cover] summary:   reached cover statement riscv_core_formal._witness_.check_riscv_core_formal_sv_351_cover_234 at riscv_core_formal.sv:351.13-351.70 step 7
+SBY 18:30:31 [build/formal/riscv_core_cover] summary: cover trace: build/formal/riscv_core_cover/engine_0/trace2.vcd
+SBY 18:30:31 [build/formal/riscv_core_cover] summary:   reached cover statement riscv_core_formal._witness_.check_riscv_core_formal_sv_352_cover_238 at riscv_core_formal.sv:352.13-352.45 step 7
+SBY 18:30:31 [build/formal/riscv_core_cover] summary: cover trace: build/formal/riscv_core_cover/engine_0/trace3.vcd
+SBY 18:30:31 [build/formal/riscv_core_cover] summary:   reached cover statement riscv_core_formal._witness_.check_riscv_core_formal_sv_353_cover_240 at riscv_core_formal.sv:353.13-353.101 step 7
+SBY 18:30:31 [build/formal/riscv_core_cover] summary: cover trace: build/formal/riscv_core_cover/engine_0/trace4.vcd
+SBY 18:30:31 [build/formal/riscv_core_cover] summary:   reached cover statement riscv_core_formal._witness_.check_riscv_core_formal_sv_350_cover_232 at riscv_core_formal.sv:350.13-350.39 step 13
+SBY 18:30:31 [build/formal/riscv_core_cover] DONE (PASS, rc=0)
+SBY 18:30:42 [build/formal/riscv_core_bmc] engine_0: ##   0:00:21  Checking assumptions in step 11..
+SBY 18:30:42 [build/formal/riscv_core_bmc] engine_0: ##   0:00:21  Checking assertions in step 11..
+SBY 18:31:12 [build/formal/riscv_core_bmc] engine_0: ##   0:00:51  Checking assumptions in step 12..
+SBY 18:31:12 [build/formal/riscv_core_bmc] engine_0: ##   0:00:51  Checking assertions in step 12..
+SBY 18:32:12 [build/formal/riscv_core_bmc] engine_0: ##   0:01:51  waiting for solver (1 minute)
+SBY 18:32:19 [build/formal/riscv_core_bmc] engine_0: ##   0:01:58  Checking assumptions in step 13..
+SBY 18:32:19 [build/formal/riscv_core_bmc] engine_0: ##   0:01:58  Checking assertions in step 13..
+SBY 18:33:19 [build/formal/riscv_core_bmc] engine_0: ##   0:02:58  waiting for solver (1 minute)
+SBY 18:34:31 [build/formal/riscv_core_bmc] engine_0: ##   0:04:10  Status: passed
+SBY 18:34:31 [build/formal/riscv_core_bmc] engine_0: finished (returncode=0)
+SBY 18:34:31 [build/formal/riscv_core_bmc] engine_0: Status returned by engine: pass
+SBY 18:34:31 [build/formal/riscv_core_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:04:11 (251)
+SBY 18:34:31 [build/formal/riscv_core_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:04:22 (262)
+SBY 18:34:31 [build/formal/riscv_core_bmc] summary: engine_0 (smtbmc bitwuzla) returned pass
+SBY 18:34:31 [build/formal/riscv_core_bmc] summary: engine_0 did not produce any traces
+SBY 18:34:31 [build/formal/riscv_core_bmc] DONE (PASS, rc=0)

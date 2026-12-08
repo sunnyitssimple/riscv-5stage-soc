@@ -1,0 +1,43 @@
+[tasks]
+bmc
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 14
+cover: mode cover
+cover: depth 16
+
+[engines]
+bmc: smtbmc bitwuzla
+cover: smtbmc z3
+
+[script]
+read -formal -sv -I. alu.sv
+read -formal -sv -I. branch_unit.sv
+read -formal -sv -I. csr_file.sv
+read -formal -sv -I. decoder.sv
+read -formal -sv -I. forwarding_unit.sv
+read -formal -sv -I. hazard_unit.sv
+read -formal -sv -I. imm_gen.sv
+read -formal -sv -I. lsu.sv
+read -formal -sv -I. regfile.sv
+read -formal -sv -I. trap_controller.sv
+read -formal -sv -I. riscv_core.sv
+read -formal -sv -I. riscv_core_formal.sv
+prep -top riscv_core_formal
+
+[files]
+rtl/core/riscv_defs.svh
+rtl/core/alu.sv
+rtl/core/branch_unit.sv
+rtl/core/csr_file.sv
+rtl/core/decoder.sv
+rtl/core/forwarding_unit.sv
+rtl/core/hazard_unit.sv
+rtl/core/imm_gen.sv
+rtl/core/lsu.sv
+rtl/core/regfile.sv
+rtl/core/trap_controller.sv
+rtl/core/riscv_core.sv
+formal/riscv_core_formal.sv
