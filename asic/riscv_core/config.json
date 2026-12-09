@@ -1,0 +1,35 @@
+{
+    "DESIGN_NAME": "riscv_core",
+    "USE_SLANG": true,
+    "VERILOG_INCLUDE_DIRS": [
+        "dir::../../rtl/core"
+    ],
+    "VERILOG_FILES": [
+        "dir::../../rtl/core/imm_gen.sv",
+        "dir::../../rtl/core/decoder.sv",
+        "dir::../../rtl/core/regfile.sv",
+        "dir::../../rtl/core/alu.sv",
+        "dir::../../rtl/core/branch_unit.sv",
+        "dir::../../rtl/core/forwarding_unit.sv",
+        "dir::../../rtl/core/hazard_unit.sv",
+        "dir::../../rtl/core/lsu.sv",
+        "dir::../../rtl/core/csr_file.sv",
+        "dir::../../rtl/core/trap_controller.sv",
+        "dir::../../rtl/core/riscv_core.sv"
+    ],
+    "CLOCK_PORT": "clk",
+    "CLOCK_PERIOD": 25.0,
+    "FP_CORE_UTIL": 40,
+    "SYNTH_STRATEGY": "DELAY 4",
+    "RSZ_CORNERS": [
+        "nom_tt_025C_1v80",
+        "max_ss_100C_1v60",
+        "min_ff_n40C_1v95"
+    ],
+    "RUN_POST_GRT_DESIGN_REPAIR": true,
+    "EXTRA_EXCLUDED_CELLS": [
+        "sky130_fd_sc_hd__clkdlybuf*"
+    ],
+    "PL_RESIZER_SETUP_SLACK_MARGIN": 0.1,
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.1
+}

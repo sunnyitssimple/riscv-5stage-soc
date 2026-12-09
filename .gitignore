@@ -25,3 +25,4 @@ results.xml
 *.str
 .Xil/
 vivado*.log
+asic/*/runs/
