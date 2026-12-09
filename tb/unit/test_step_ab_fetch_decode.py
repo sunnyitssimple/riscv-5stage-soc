@@ -52,7 +52,10 @@ async def test_step_ab_sequential_fetch_and_decode(dut):
         got_instr = int(dut.u_core.if_id_instr.value)
 
         assert got_valid == 1, f"Instr {idx}: IF/ID valid dropped (gap detected!)"
-        assert got_pc == exp_pc, f"Instr {idx}: PC exp=0x{exp_pc:08x}, got=0x{got_pc:08x}"
+        assert got_pc == exp_pc, (
+            f"Instr {idx}: PC exp=0x{exp_pc:08x}, got=0x{got_pc:08x} "
+            f"(pc_reg=0x{int(dut.u_core.pc_reg.value):08x}, imem_addr=0x{int(dut.u_core.imem_addr_o.value):08x})"
+        )
         assert got_instr == exp_instr, f"Instr {idx}: instr exp=0x{exp_instr:08x}, got=0x{got_instr:08x}"
 
         # Step B: Verify decoded fields in ID stage against listing

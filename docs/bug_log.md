@@ -87,4 +87,3 @@ Log every bug at the moment it occurs. Never reconstruct entries later.
 - **Fix:** Extended `las_hazard` to stall whenever an EX load follows a MEM store within the same 64 KB window of an actual MMIO peripheral (`0x0200` CLINT, `0x2000` UART, `0x2001` GPIO), keeping DMEM and unmapped dummy addresses stall-free unless word addresses match.
 - **Commit:** `e54b651`
 - **Waveform / Evidence:** `reports/sim/regress.log` (`integ_step_ab_fetch_decode`, `sys_cp3_periph_uart_gpio`, and `sys_cp3_preempt_sched` all `PASS`, 29/29 total).
-
